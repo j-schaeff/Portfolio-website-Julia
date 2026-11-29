@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useProjects } from "../../hooks/useProjects";
 import { SITE_DESCRIPTION, usePageMeta } from "../../hooks/usePageMeta";
 import { introPending, markIntroPlayed } from "../../utils/intro";
 import { useRowReveal } from "../../hooks/useRowReveal";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { ABOUT_RISE_STATE, usePullToAbout } from "../../hooks/usePullToAbout";
 import { LOGO_KEY, useJustifiedRows } from "../../hooks/useJustifiedRows";
 import { GRID_EXIT_TRANSITION, ZOOM_TRANSITION } from "../../utils/motion";
 import { GridItem } from "./GridItem";
@@ -20,6 +23,10 @@ export function GridView() {
   useEffect(markIntroPlayed, []);
   const { widths, labelWidths, mobileRows, reportAspect } = useJustifiedRows(gridRef, projects);
   const { state: reveal, logo, logoGone } = useRowReveal(gridRef, freshLoad, widths !== null);
+  // Phones: pulling past the logo at the bottom opens About (it swipes up).
+  // Only once the intro is over and the logo is in place.
+  const isMobile = useIsMobile();
+  usePullToAbout(gridRef, isMobile && logo === "gone");
 
   return (
     <motion.main
@@ -60,6 +67,13 @@ export function GridView() {
         />
       ))}
       <LogoCell width={widths?.[LOGO_KEY]} showMark={logo === "gone"} />
+      {/* Phones only: fades in under the logo as the page is pulled up past
+          its bottom (usePullToAbout); also tappable once it shows. */}
+      {isMobile && logo === "gone" && (
+        <Link to="/about" state={ABOUT_RISE_STATE} className={styles.pullHint}>
+          About ↑
+        </Link>
+      )}
     </motion.main>
   );
 }

@@ -1,0 +1,90 @@
+import { useEffect, type RefObject } from "react";
+import { useNavigate } from "react-router-dom";
+
+// Router state that tells AboutView it was reached by the pull, so it swipes
+// up from below instead of fading in.
+export const ABOUT_RISE_STATE = { enter: "rise" } as const;
+
+// How far (after damping) the page has to be pulled before letting go opens
+// About, and the most it follows the finger.
+export const PULL_THRESHOLD = 80;
+const PULL_MAX = 140;
+// The page follows the finger at half speed, like a rubber band.
+const DAMPING = 0.5;
+
+const atBottom = () => {
+  const scroller = document.scrollingElement ?? document.documentElement;
+  return scroller.scrollTop + window.innerHeight >= scroller.scrollHeight - 2;
+};
+
+// Mobile index: once the page is scrolled to the bottom (the logo row), pulling
+// further up lifts the grid and fades in an "About" hint under the logo;
+// letting go past PULL_THRESHOLD opens About. The pull is written to the grid
+// as the --pull CSS variable (no re-render per frame), with data-pull set to
+// "active" while the finger is down and "armed" once past the threshold.
+// The browser's own bounce is cancelled while pulling so the page doesn't
+// rubber-band twice.
+export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: boolean) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!enabled || !grid) return;
+
+    let startY: number | null = null;
+    let pull = 0;
+
+    const set = (value: number, active: boolean) => {
+      pull = value;
+      grid.style.setProperty("--pull", `${value}px`);
+      // 0–1 toward the threshold, for the hint's fade (unitless, since not
+      // every browser can divide one length by another in calc()).
+      grid.style.setProperty("--pull-p", `${Math.min(value / PULL_THRESHOLD, 1)}`);
+      if (value >= PULL_THRESHOLD) grid.dataset.pull = "armed";
+      else if (active) grid.dataset.pull = "active";
+      else delete grid.dataset.pull;
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      startY = event.touches.length === 1 && atBottom() ? event.touches[0].clientY : null;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (startY === null || event.touches.length !== 1) return;
+      const dy = startY - event.touches[0].clientY;
+      if (dy <= 0) {
+        // Back down past the start: hand the gesture to normal scrolling,
+        // and start counting again from the next time it's at the bottom.
+        if (pull > 0) set(0, false);
+        if (!atBottom()) startY = null;
+        return;
+      }
+      if (event.cancelable) event.preventDefault();
+      set(Math.min(dy * DAMPING, PULL_MAX), true);
+    };
+
+    const onTouchEnd = () => {
+      if (startY === null) return;
+      startY = null;
+      const open = pull >= PULL_THRESHOLD;
+      // Released: the grid eases back (the CSS transition returns once
+      // data-pull is gone), or stays lifted while About slides over it.
+      if (!open) set(0, false);
+      else navigate("/about", { state: ABOUT_RISE_STATE });
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+      grid.style.removeProperty("--pull");
+      grid.style.removeProperty("--pull-p");
+      delete grid.dataset.pull;
+    };
+  }, [gridRef, enabled, navigate]);
+}

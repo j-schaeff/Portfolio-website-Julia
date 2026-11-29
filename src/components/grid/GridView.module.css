@@ -80,6 +80,48 @@
     min-height: 100dvh;
     align-content: flex-start;
     padding: 38px 8px calc(var(--logo-row-h) + 8px + 72px);
+    /* Pull to About (usePullToAbout): the page lifts by --pull past its
+       bottom. It follows the finger directly, then eases back on release. */
+    translate: 0 calc(var(--pull, 0px) * -1);
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .grid[data-pull] {
+    transition: none;
+  }
+
+  /* The hint the pull uncovers. It sits at the bottom of the screen and is
+     shifted back down by the grid's lift, so it stays put while the logo
+     rises off it. Fades in with the pull, fully there once letting go would
+     open About; until then it can't be tapped. */
+  .pullHint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02";
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg);
+    translate: 0 var(--pull, 0px);
+    opacity: calc(var(--pull-p, 0) * 0.6);
+    pointer-events: none;
+    transition:
+      translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease;
+  }
+
+  .grid[data-pull] .pullHint {
+    transition: none;
+  }
+
+  .grid[data-pull="armed"] .pullHint {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 

@@ -18,12 +18,13 @@ const EXIT = { duration: 0.8, ease: [0.55, 0, 0.75, 0] } as const;
 const shimmerMask = { "--logo-mask": `url(${logoMask})` } as CSSProperties;
 
 // The original, lighter logo: the loading screen, and the grid's logo on
-// phones (wider screens use LogoMark).
+// phones (wider screens use LogoMark). Also heads the About page on phones,
+// so both pages show the same weight there.
 // Same paths as logo-mask.svg, which shapes the loading shimmer.
-function OverlayMark() {
+export function OverlayMark({ className = styles.svg }: { className?: string }) {
   return (
     <svg
-      className={styles.svg}
+      className={className}
       viewBox="0 0 122 45.83"
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
