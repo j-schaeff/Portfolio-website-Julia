@@ -12,8 +12,14 @@ function initialTheme(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
+interface ThemeToggleProps {
+  className?: string;
+  // Take the one colour the text over the images shares (utils/contrast.ts).
+  sharesColor?: boolean;
+}
+
 // Positioned and colored by CornerNav, which passes its item class.
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, sharesColor = false }: ThemeToggleProps) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
   useEffect(() => {
@@ -32,6 +38,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       className={className}
+      data-contrast={sharesColor ? "shared" : undefined}
       onClick={() => setTheme(next)}
       aria-label={`Switch to ${next} mode`}
     >

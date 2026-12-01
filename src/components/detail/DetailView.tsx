@@ -5,7 +5,7 @@ import { GRID_EXIT_TRANSITION } from "../../utils/motion";
 import { useProjects } from "../../hooks/useProjects";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { markIntroPlayed } from "../../utils/intro";
-import { useIsMobile } from "../../hooks/useIsMobile";
+import { useIsLandscapePhone, useIsMobile } from "../../hooks/useIsMobile";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { ScrollStrip } from "./ScrollStrip";
 import { ProjectPager } from "./ProjectPager";
@@ -33,6 +33,7 @@ export function DetailView() {
   const setProject = (next: string) =>
     navigate(`/project/${encodeURIComponent(next)}`, { replace: true });
   const isMobile = useIsMobile();
+  const isLandscapePhone = useIsLandscapePhone();
   const wheelDeltaRef = useRef(0);
   const lastTriggerRef = useRef(0);
   const lastWheelRef = useRef(0);
@@ -165,9 +166,9 @@ export function DetailView() {
       <button
         type="button"
         className={styles.back}
-        // Mobile: black or white to suit the image behind, like the
-        // project title in the caption (utils/contrast.ts).
-        data-contrast={isMobile ? "" : undefined}
+        // Mobile: black or white to suit the image behind. Upright, it shares
+        // one colour with the caption and theme switch (utils/contrast.ts).
+        data-contrast={isMobile ? (isLandscapePhone ? "" : "shared") : undefined}
         onClick={goToIndex}
       >
         Index

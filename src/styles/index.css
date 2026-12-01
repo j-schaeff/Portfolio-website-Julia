@@ -88,3 +88,25 @@ button {
   transition: color 0.25s ease;
 }
 
+/* Text that shares one colour (utils/contrast.ts sets it on <html>, else it's
+   the theme's). The shared value itself eases, not each piece of text:
+   otherwise one that appears mid-fade, like the theme switch, would start on
+   the final colour while the rest are still changing. Registering it as a
+   colour lets it ease; browsers that can't just switch all of them at once. */
+@property --shared-contrast {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #111111;
+}
+
+:root {
+  --shared-contrast: var(--fg);
+  transition: --shared-contrast 0.25s ease;
+}
+
+/* :root makes this win over the components' own colours. */
+:root [data-contrast="shared"] {
+  color: var(--shared-contrast);
+  transition: none;
+}
+

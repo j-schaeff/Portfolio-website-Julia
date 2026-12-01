@@ -10,7 +10,8 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  /* Always the theme's text colour. */
+  /* The theme's text colour, except the theme switch on an upright phone's
+     project page, which shares the text's colour there (index.css). */
   color: var(--fg);
 }
 

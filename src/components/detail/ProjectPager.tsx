@@ -463,7 +463,7 @@ export function ProjectPager({
                   animate={{ opacity: 1 }}
                   transition={{ ...ZOOM_TRANSITION, delay: 0.35 }}
                 >
-                  <h2 className={styles.title} data-contrast>
+                  <h2 className={styles.title} data-contrast="shared">
                     {/* Tapping the title opens (or closes) the focused view,
                         like tapping an image. */}
                     <button
@@ -485,7 +485,7 @@ export function ProjectPager({
                         <motion.div
                           key="info"
                           className={styles.info}
-                          data-contrast
+                          data-contrast="shared"
                           initial={{ height: 0, opacity: 0 }}
                           animate={{
                             height: "auto",
@@ -520,7 +520,7 @@ export function ProjectPager({
                     <button
                       type="button"
                       className={styles.next}
-                      data-contrast
+                      data-contrast="shared"
                       onClick={() => onSelectProject(next.slug)}
                       aria-label={`View ${next.title}`}
                       tabIndex={copy ? -1 : undefined}

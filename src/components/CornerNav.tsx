@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useIsLandscapePhone, useIsMobile } from "../hooks/useIsMobile";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./CornerNav.module.css";
 
@@ -8,6 +9,12 @@ import styles from "./CornerNav.module.css";
 // the grid (LogoCell).
 export function CornerNav() {
   const { pathname } = useLocation();
+  const isMobile = useIsMobile();
+  const isLandscapePhone = useIsLandscapePhone();
+  // On an upright phone's project page the switch sits over the images, in
+  // the one colour it shares with Index and the caption (utils/contrast.ts).
+  const sharesColor =
+    isMobile && !isLandscapePhone && pathname.startsWith("/project/");
 
   return (
     <>
@@ -16,7 +23,10 @@ export function CornerNav() {
           List
         </Link>
       )}
-      <ThemeToggle className={`${styles.item} ${styles.right}`} />
+      <ThemeToggle
+        className={`${styles.item} ${styles.right}`}
+        sharesColor={sharesColor}
+      />
     </>
   );
 }

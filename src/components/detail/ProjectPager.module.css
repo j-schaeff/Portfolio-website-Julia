@@ -52,7 +52,7 @@
 /* Title + "Next" at the bottom of the page, over whatever the strip shows
    there; it stays put while the strip scrolls sideways. Its title, info and
    "Next" turn black or white to suit the image behind (utils/contrast.ts),
-   as does the Index button above.
+   always the same colour as each other, Index and the theme switch above.
    It doubles as the bottom safe zone: a full-width band (the top padding
    extends it above the title) that swallows taps and swipes, so missing
    "Next" doesn't scroll. */
