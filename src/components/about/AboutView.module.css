@@ -34,7 +34,6 @@
   overflow-y: auto;
   padding: 96px 0 48px;
 }
-
 /* The site logo heads the first column, as wide as the column. */
 .logo {
   margin: 0 0 32px;
@@ -93,6 +92,11 @@
 .column:nth-of-type(2) .paragraph {
   font-size: 10px;
   break-inside: avoid;
+}
+
+/* The third column (education) matches the legal text's size. */
+.column:nth-of-type(3) .paragraph {
+  font-size: 10px;
 }
 
 .heading {
