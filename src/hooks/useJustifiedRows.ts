@@ -48,11 +48,11 @@ export const cellKey = (slug: string, index: number) => `${slug}:${index}`;
 // The logo takes the grid's final slot. It joins the row fill like any image,
 // so it always lands in the last row and that row's width accounts for it.
 export const LOGO_KEY = "logo";
-// The SVG viewBox, cropped to the lettering so its bottom edge is the
-// baseline that lines up with the images.
-const LOGO_ASPECT = 806.18 / 380.08;
-// 55.2% of the smallest image height (size 1).
-const LOGO_HEIGHT = imageHeight(1) * 0.552;
+// The SVG viewBox (OverlayMark in Logo.tsx), cropped to the lettering so its
+// bottom edge is the baseline that lines up with the images.
+const LOGO_ASPECT = 122 / 45.83;
+// 110.4% of the smallest image height (size 1): twice its earlier 55.2%.
+const LOGO_HEIGHT = imageHeight(1) * 1.104;
 export const LOGO_WIDTH = LOGO_HEIGHT * LOGO_ASPECT;
 // Extra space before the logo, on top of the grid gap. Counted in the cell's
 // width so the row fill accounts for it and the mark keeps its size.
