@@ -1,5 +1,9 @@
 ---
-bio: "Creative culinary concepts, Art Direction, Graphic & Web Design "
+bio: >-
+  At the intersection of food and design.
+
+
+  Art direction, graphic & web design and creative culinary concepts.
 column2: >-
   # Impressum
 

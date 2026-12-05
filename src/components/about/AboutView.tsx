@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { about } from "../../data/about";
-import { LogoMark, OverlayMark } from "../grid/Logo";
+import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { GRID_EXIT_TRANSITION, RISE_TRANSITION } from "../../utils/motion";
@@ -57,10 +57,9 @@ export function AboutView() {
         <div key={column} className={styles.column}>
           {column === 0 && (
             <h1 className={styles.logo} aria-label="julia schäffler">
-              {/* Phones get the index's lighter lettering, so the weight
-                  matches the logo at the bottom of the grid; CSS picks one. */}
-              <LogoMark className={`${styles.logoSvg} ${styles.logoWide}`} />
-              <OverlayMark className={`${styles.logoSvg} ${styles.logoMobile}`} />
+              {/* The lighter lettering of the loading screen, on every
+                  screen size. */}
+              <OverlayMark className={styles.logoSvg} />
             </h1>
           )}
 

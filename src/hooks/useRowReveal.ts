@@ -39,6 +39,10 @@ const ROW_TOLERANCE_PX = 10;
 const MAX_WAIT_MS = 15000;
 // Pause between the reveal finishing and the logo leaving.
 const LOGO_DELAY_MS = 200;
+// The logo pulses on its own for at least this long before the reveal starts,
+// even when everything is cached, so the loading screen never just flashes.
+// Counted from mount, so slow loads aren't held up any further.
+const MIN_LOGO_MS = 500;
 
 function prefersReducedMotion(): boolean {
   return (
@@ -182,6 +186,8 @@ export function useRowReveal(
   );
   // How long the first row takes to reveal, measured when it starts.
   const revealMs = useRef(0);
+  // When the logo went up, for MIN_LOGO_MS.
+  const shownAt = useRef(performance.now());
 
   useLayoutEffect(() => {
     if (state !== "loading") return;
@@ -195,6 +201,7 @@ export function useRowReveal(
 
     // One more frame so flex-wrap has settled before we read positions.
     let cancelWait = () => {};
+    let holdTimer = 0;
     const raf = requestAnimationFrame(() => {
       const rows = readingOrder(
         Array.from(container.querySelectorAll<HTMLElement>("[data-grid-cell]")),
@@ -216,11 +223,15 @@ export function useRowReveal(
       const media = visible.flatMap((cell) =>
         Array.from(cell.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video")),
       );
-      cancelWait = whenMediaReady(media, () => setState("run"));
+      cancelWait = whenMediaReady(media, () => {
+        const remaining = MIN_LOGO_MS - (performance.now() - shownAt.current);
+        holdTimer = window.setTimeout(() => setState("run"), Math.max(0, remaining));
+      });
     });
     return () => {
       cancelAnimationFrame(raf);
       cancelWait();
+      window.clearTimeout(holdTimer);
     };
   }, [state, layoutReady, ref]);
 

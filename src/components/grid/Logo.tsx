@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
@@ -18,8 +19,8 @@ const EXIT = { duration: 0.8, ease: [0.55, 0, 0.75, 0] } as const;
 const shimmerMask = { "--logo-mask": `url(${logoMask})` } as CSSProperties;
 
 // The original, lighter logo: the loading screen, and the grid's logo on
-// phones (wider screens use LogoMark). Also heads the About page on phones,
-// so both pages show the same weight there.
+// phones (wider screens use LogoMark). Also heads the About page on every
+// screen size.
 // Same paths as logo-mask.svg, which shapes the loading shimmer.
 export function OverlayMark({ className = styles.svg }: { className?: string }) {
   return (
@@ -40,8 +41,7 @@ export function OverlayMark({ className = styles.svg }: { className?: string }) 
 }
 
 // Inlined (not an <img>) so the fill can follow the theme via currentColor.
-// Also used at the top of the About page; `className` replaces the default
-// full-size fill.
+// `className` replaces the default full-size fill.
 export function LogoMark({ className = styles.svg }: { className?: string }) {
   return (
     <svg
@@ -60,8 +60,14 @@ export function LogoMark({ className = styles.svg }: { className?: string }) {
 // slides down past the bottom of the viewport (transform only, so it stays
 // smooth on the compositor). The skeleton pulse runs for the overlay's whole
 // life, through the reveal and the exit.
+//
+// Portalled to <body>: on phones the grid carries a `translate` (pull to
+// About), and a transformed ancestor becomes the containing block for
+// position: fixed. Inside the grid the overlay would span the whole (tall)
+// grid instead of the viewport, pushing the logo off-centre and below the
+// fold. AnimatePresence still sees the exit through the portal.
 export function LogoOverlay() {
-  return (
+  return createPortal(
     <div className={styles.overlay} aria-hidden="true">
       <motion.div
         className={styles.overlayMark}
@@ -78,7 +84,8 @@ export function LogoOverlay() {
           </div>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

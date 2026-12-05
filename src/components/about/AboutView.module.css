@@ -47,11 +47,6 @@
   height: auto;
 }
 
-/* Phones swap in the index's lighter lettering (see the media query below). */
-.logoMobile {
-  display: none;
-}
-
 /* Long words hyphenate rather than overflow; the wrap is a fallback for words
    the browser has no hyphenation for. */
 .text {
@@ -69,6 +64,11 @@
 
 .paragraph + .paragraph {
   margin-top: 1em;
+}
+
+/* The bio's paragraphs sit closer together than a full blank line. */
+.column:nth-of-type(1) .paragraph + .paragraph {
+  margin-top: 0.5em;
 }
 
 .block {
@@ -139,15 +139,6 @@
   .back {
     top: 12px;
     left: 12px;
-  }
-
-  /* Same lettering as the logo at the bottom of the mobile index. */
-  .logoWide {
-    display: none;
-  }
-
-  .logoMobile {
-    display: block;
   }
 
   .column {
