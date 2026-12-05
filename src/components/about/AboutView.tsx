@@ -85,26 +85,29 @@ export function AboutView() {
               )}
             </div>
           )}
-
-          {column === 0 && about.links.length > 0 && (
-            <ul className={styles.links}>
-              {about.links.map((link) => (
-                <li key={link.url}>
-                  <a
-                    href={link.url}
-                    target={
-                      link.url.startsWith("mailto:") ? undefined : "_blank"
-                    }
-                    rel="noreferrer"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       ))}
+
+      {/* Along the bottom of the viewport: the email link in the right
+          corner, the others (Instagram) in the left. */}
+      {about.links.length > 0 && (
+        <ul className={styles.links}>
+          {about.links.map((link) => (
+            <li
+              key={link.url}
+              className={link.url.startsWith("mailto:") ? styles.linkRight : undefined}
+            >
+              <a
+                href={link.url}
+                target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </motion.div>
   );
 }
