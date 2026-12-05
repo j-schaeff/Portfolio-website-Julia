@@ -97,7 +97,11 @@ content:
       - name: bio
         label: Bio (column 1)
         type: text
-        description: Separate paragraphs with an empty line. The links appear below this column.
+        description: Separate paragraphs with an empty line.
+      - name: education
+        label: Education (under the bio)
+        type: text
+        description: Shown below the bio in column 1, in the Impressum's smaller size. Separate entries with an empty line. Each entry's first line (e.g. "Current" or a year) is set as a small heading.
       - name: column2
         label: Column 2 (Impressum & AGB)
         type: text

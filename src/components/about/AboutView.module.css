@@ -70,6 +70,56 @@
   margin-top: 0.5em;
 }
 
+/* Education entries under the bio: the legal text's 10px size. On desktop
+   they sit at the bottom of the first column (see below). */
+.education {
+  margin-top: 24px;
+}
+
+/* Desktop: the first column stacks logo, bio and education, and the
+   education's auto margin pushes it down to the column's bottom. The padding
+   keeps 24px from the bio when the column is full. The bottom padding clears
+   the fixed links with about 40px to spare (links: bottom 18px, ~13px tall).
+   The query is the inverse of the phone one below, so sideways phones (which
+   stack the columns) are left out too. */
+@media not ((max-width: 560px) or ((orientation: landscape) and (max-height: 500px))) {
+  .column:nth-of-type(1) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 72px;
+  }
+
+  /* Children keep their height, so a short window scrolls the column
+     instead of squashing them. */
+  .column:nth-of-type(1) > * {
+    flex-shrink: 0;
+  }
+
+  .education {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+}
+
+.column .education .paragraph {
+  font-size: 10px;
+}
+
+.column .education .paragraph + .paragraph {
+  margin-top: 1em;
+}
+
+/* Each entry's first line ("Current", a year): the Impressum headings' style,
+   at the entries' 10px. */
+.entryLabel {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02";
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .block {
   padding-left: 24px;
 }
@@ -93,12 +143,6 @@
   font-size: 10px;
   break-inside: avoid;
 }
-
-/* The third column (education) matches the legal text's size. */
-.column:nth-of-type(3) .paragraph {
-  font-size: 10px;
-}
-
 .heading {
   margin: 0 0 16px;
   font-family: var(--font-sans);

@@ -260,7 +260,7 @@ export function contentPlugin(options: { site: string }): Plugin {
       const firstPreview = projects.find((p) => p.preview)?.preview;
       const siteImage = firstPreview ? previewUrl(outDir, base, firstPreview) : "";
 
-      const aboutText = ["bio", "column2", "column3"]
+      const aboutText = ["bio", "education", "column2", "column3"]
         .map((k) => String(content.about[k] ?? "").trim())
         .filter(Boolean);
       const aboutHtml = aboutText

@@ -10,6 +10,8 @@ export interface About {
   // Always three columns, each a list of paragraphs (blank-line separated in
   // the CMS text field). A blank column stays empty to hold its place.
   columns: string[][];
+  // Under the bio in column 1, set small like the legal text.
+  education: string[];
   links: AboutLink[];
 }
 
@@ -31,6 +33,7 @@ function toAbout(fm: Record<string, unknown>): About {
 
   return {
     columns: [fm.bio, fm.column2, fm.column3].map(toParagraphs),
+    education: toParagraphs(fm.education),
     links: links
       .map((entry) => {
         const e = (entry ?? {}) as Record<string, unknown>;

@@ -85,6 +85,21 @@ export function AboutView() {
               )}
             </div>
           )}
+
+          {column === 0 && about.education.length > 0 && (
+            <div className={`${styles.text} ${styles.education}`}>
+              {about.education.map((entry, i) => {
+                // The first line ("Current", a year) is set like a heading.
+                const [label, ...rest] = entry.split("\n");
+                return (
+                  <p key={i} className={styles.paragraph}>
+                    <span className={styles.entryLabel}>{label}</span>
+                    {rest.length > 0 && `\n${rest.join("\n")}`}
+                  </p>
+                );
+              })}
+            </div>
+          )}
         </div>
       ))}
 

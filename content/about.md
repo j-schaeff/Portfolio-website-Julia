@@ -4,6 +4,15 @@ bio: >-
 
 
   Art direction, graphic & web design and creative culinary concepts.
+education: >-
+  Current
+
+  Design and Narrative Media, die Angewandte
+
+
+  2023
+
+  BFA in Communication Design, Northeastern University
 column2: >-
   # Impressum
 
@@ -114,18 +123,6 @@ column2: >-
   UN-Kaufrechts. Gerichtsstand für Unternehmer:innen ist Wien. Für
   Verbraucher:innen gelten die gesetzlichen Gerichtsstände. Zwingende
   Schutzvorschriften ihres Aufenthaltsstaats bleiben unberührt.
-column3: >-
-  # Education
-
-
-  Current
-
-  Design and Narrative Media, die Angewandte
-
-
-  2023
-
-  BFA in Fine Arts, Northeastern University
 links:
   - label: Electronic Mail
     url: juliaschaeffler99@gmail.com
