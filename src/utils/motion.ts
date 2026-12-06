@@ -10,6 +10,15 @@ export const RISE_STAGGER = 0.06;
 // Exit fade for the index: short, so it clears before the images settle.
 export const GRID_EXIT_TRANSITION = { duration: 0.35, ease: EASE } as const;
 
+// The index's logo opens About as a side sheet: it slides out from the left
+// edge, left to right, over the index, which stays put underneath, and the
+// Index button slides it back to the left. The navigation state marks both directions, so the
+// grid knows to hold still (AnimatedRoutes passes it to the exiting page).
+// A drawer curve: a softer start than EASE and a long, gentle settle, so the
+// whole page sliding doesn't jolt off the mark.
+export const SHEET_TRANSITION = { duration: 0.8, ease: [0.32, 0.72, 0, 1] } as const;
+export const ABOUT_SHEET_STATE = { enter: "sheet" } as const;
+
 // Mobile detail view: once the rise is done, the strip slides a little to the
 // left and back, hinting that it scrolls sideways. Out with the usual ease,
 // back with a gentler in-out.

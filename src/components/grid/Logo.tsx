@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
+import { ABOUT_SHEET_STATE } from "../../utils/motion";
 import cellStyles from "./GridItem.module.css";
 import logoMask from "./logo-mask.svg";
 import styles from "./Logo.module.css";
@@ -94,7 +95,13 @@ export function LogoCell({ width, showMark }: LogoCellProps) {
   return (
     <div className={`${cellStyles.cell} ${styles.cell}`} style={style}>
       {showMark ? (
-        <Link to="/about" className={styles.cellMark} aria-label="About">
+        // Opens About as a side sheet from the left (see AboutView).
+        <Link
+          to="/about"
+          state={ABOUT_SHEET_STATE}
+          className={styles.cellMark}
+          aria-label="About"
+        >
           {/* The loading screen's lighter lettering, as on the About page. */}
           <OverlayMark />
         </Link>

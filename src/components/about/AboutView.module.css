@@ -9,7 +9,11 @@
   overflow: hidden;
   padding: 0 14px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Bio, the middle (CMS "Column 3", half width), the legal text, and a
+     half-width margin: the legal text sits halfway between the middle and
+     the right of a three-column split, at a column's width. */
+  grid-template-columns:
+    minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 24px;
 }
@@ -33,6 +37,14 @@
 .column {
   overflow-y: auto;
   padding: 96px 0 48px;
+}
+
+/* The legal text (CMS "Column 2") is shown third, after CMS "Column 3", which
+   takes the narrow middle track (left empty for now, it still holds its place).
+   Only the display order changes: the nth-of-type rules below still mean the
+   CMS fields. */
+.column:nth-of-type(2) {
+  order: 1;
 }
 /* The site logo heads the first column, as wide as the column. */
 .logo {

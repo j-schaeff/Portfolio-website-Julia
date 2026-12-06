@@ -5,7 +5,12 @@ import { about } from "../../data/about";
 import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
 import { usePageMeta } from "../../hooks/usePageMeta";
-import { GRID_EXIT_TRANSITION, RISE_TRANSITION } from "../../utils/motion";
+import {
+  ABOUT_SHEET_STATE,
+  GRID_EXIT_TRANSITION,
+  RISE_TRANSITION,
+  SHEET_TRANSITION,
+} from "../../utils/motion";
 import { ABOUT_RISE_STATE } from "../../hooks/usePullToAbout";
 import styles from "./AboutView.module.css";
 
@@ -30,25 +35,38 @@ export function AboutView() {
   // the page swipes up from below instead of fading in. Read once, so the
   // entrance doesn't change mid-animation.
   const { state } = useLocation();
-  const [rise] = useState(
-    () => (state as { enter?: string } | null)?.enter === ABOUT_RISE_STATE.enter,
-  );
+  const enter = (state as { enter?: string } | null)?.enter;
+  const [rise] = useState(() => enter === ABOUT_RISE_STATE.enter);
+  // Opened from the index's logo: a side sheet that slides out from the left
+  // edge, left to right, over the index, and back to the left when leaving.
+  const [sheet] = useState(() => enter === ABOUT_SHEET_STATE.enter);
 
   return (
     <motion.div
       className={styles.about}
+      // The sheet is promoted to its own layer up front, so the slide doesn't
+      // stutter while the browser sets that up on the first frames.
+      style={sheet ? { willChange: "transform" } : undefined}
       // Opaque and fixed like the detail page, so it crossfades (or slides)
       // over the grid.
-      initial={rise ? { y: "100%" } : { opacity: 0 }}
-      animate={rise ? { y: 0 } : { opacity: 1 }}
-      exit={{ opacity: 0, transition: GRID_EXIT_TRANSITION }}
-      transition={rise ? RISE_TRANSITION : GRID_EXIT_TRANSITION}
+      initial={sheet ? { x: "-100%" } : rise ? { y: "100%" } : { opacity: 0 }}
+      animate={sheet ? { x: 0 } : rise ? { y: 0 } : { opacity: 1 }}
+      exit={
+        sheet
+          ? { x: "-100%", transition: SHEET_TRANSITION }
+          : { opacity: 0, transition: GRID_EXIT_TRANSITION }
+      }
+      transition={sheet ? SHEET_TRANSITION : rise ? RISE_TRANSITION : GRID_EXIT_TRANSITION}
     >
       <button
         type="button"
         className={styles.back}
-        // The router basename already supplies the deploy subpath.
-        onClick={() => navigate("/", { replace: true })}
+        // The router basename already supplies the deploy subpath. Closing
+        // the sheet tells the index it's being uncovered, so it's simply
+        // there underneath instead of fading in.
+        onClick={() =>
+          navigate("/", { replace: true, state: sheet ? ABOUT_SHEET_STATE : undefined })
+        }
       >
         Index
       </button>

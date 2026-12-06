@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useProjects } from "../../hooks/useProjects";
 import { SITE_DESCRIPTION, usePageMeta } from "../../hooks/usePageMeta";
 import { introPending, markIntroPlayed } from "../../utils/intro";
@@ -8,7 +8,12 @@ import { useRowReveal } from "../../hooks/useRowReveal";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { ABOUT_RISE_STATE, usePullToAbout } from "../../hooks/usePullToAbout";
 import { LOGO_KEY, useJustifiedRows } from "../../hooks/useJustifiedRows";
-import { GRID_EXIT_TRANSITION, ZOOM_TRANSITION } from "../../utils/motion";
+import {
+  ABOUT_SHEET_STATE,
+  GRID_EXIT_TRANSITION,
+  SHEET_TRANSITION,
+  ZOOM_TRANSITION,
+} from "../../utils/motion";
 import { GridItem } from "./GridItem";
 import { LogoCell, LogoOverlay } from "./Logo";
 import styles from "./GridView.module.css";
@@ -20,6 +25,11 @@ export function GridView() {
   // Logo + row reveal only when the visitor first enters the site (or
   // refreshes); coming back from a project just fades the grid in.
   const [freshLoad] = useState(introPending);
+  // Back from About's side sheet, which slides away to uncover the index.
+  const { state: navState } = useLocation();
+  const [uncovered] = useState(
+    () => (navState as { enter?: string } | null)?.enter === ABOUT_SHEET_STATE.enter,
+  );
   useEffect(markIntroPlayed, []);
   const { widths, labelWidths, mobileRows, reportAspect } = useJustifiedRows(gridRef, projects);
   const { state: reveal, logo, logoGone } = useRowReveal(gridRef, freshLoad, widths !== null);
@@ -44,11 +54,21 @@ export function GridView() {
       }
       // While the reveal plays, the per-cell reveal is the entrance, so the
       // container must be visible immediately instead of fading in as a block.
-      initial={{ opacity: reveal ? 1 : 0 }}
+      // The same when About's side sheet slides away: the index is uncovered,
+      // already in place.
+      initial={{ opacity: reveal || uncovered ? 1 : 0 }}
       animate={{ opacity: 1 }}
       // Fade out quickly as we hand off to the detail page, whose strip images
-      // rise in from the bottom over the fading grid.
-      exit={{ opacity: 0, transition: GRID_EXIT_TRANSITION }}
+      // rise in from the bottom over the fading grid. Under About's side
+      // sheet it stays visible until the sheet has covered it. `enter` is how
+      // the next page comes in, passed on by AnimatePresence (AnimatedRoutes).
+      variants={{
+        exit: (enter?: string) =>
+          enter === ABOUT_SHEET_STATE.enter
+            ? { opacity: 1, transition: { duration: SHEET_TRANSITION.duration } }
+            : { opacity: 0, transition: GRID_EXIT_TRANSITION },
+      }}
+      exit="exit"
       transition={ZOOM_TRANSITION}
     >
       {/* Loading screen: stays over the grid while the reveal plays beneath

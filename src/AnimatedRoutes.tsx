@@ -30,7 +30,12 @@ export function AnimatedRoutes() {
   }, []);
 
   return (
-    <AnimatePresence mode="sync">
+    // `custom` reaches the page that's leaving: how the new one is entering
+    // (e.g. About's side sheet, which the index stays visible under).
+    <AnimatePresence
+      mode="sync"
+      custom={(location.state as { enter?: string } | null)?.enter}
+    >
       <Routes location={location} key={routeKey}>
         <Route path="/" element={<GridView />} />
         <Route path="/project" element={<LegacyProject />} />

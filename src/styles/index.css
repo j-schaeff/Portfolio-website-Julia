@@ -47,6 +47,19 @@
   box-sizing: border-box;
 }
 
+/* No system chrome: every scroller (the page, the About columns, the
+   detail strips) still scrolls, just without a visible scrollbar, and taps
+   on phones don't flash the browser's grey highlight. Keyboard focus rings
+   stay, so the site can still be used without a mouse. */
+* {
+  scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body,
 #root {

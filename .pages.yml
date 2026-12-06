@@ -103,13 +103,13 @@ content:
         type: text
         description: Shown below the bio in column 1, in the Impressum's smaller size. Separate entries with an empty line. Each entry's first line (e.g. "Current" or a year) is set as a small heading and joined to the next line with an em dash.
       - name: column2
-        label: Column 2 (Impressum & AGB)
+        label: Column 2 (Impressum & AGB, shown right of centre)
         type: text
         description: Separate paragraphs with an empty line. Start a paragraph with "# " to make it a heading, or with "> " to indent all of its lines.
       - name: column3
-        label: Column 3
+        label: Column 3 (shown in the middle)
         type: text
-        description: Separate paragraphs with an empty line.
+        description: Separate paragraphs with an empty line. Leave it empty to keep the middle column blank.
       - name: links
         label: Links
         type: object
