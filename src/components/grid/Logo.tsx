@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
 import { ABOUT_SHEET_STATE } from "../../utils/motion";
+import { ABOUT_LIFT_STATE, ABOUT_LOGO_ATTR, liftLogo } from "../../hooks/usePullToAbout";
 import cellStyles from "./GridItem.module.css";
 import logoMask from "./logo-mask.svg";
 import styles from "./Logo.module.css";
@@ -80,12 +81,15 @@ interface LogoCellProps {
   width: number | undefined;
   // Hidden while the overlay still shows the logo.
   showMark: boolean;
+  // Phones: About opens by the logo gliding up into its heading, instead of
+  // the side sheet.
+  lift: boolean;
 }
 
 // The grid's final slot. Mirrors a GridItem cell (same reserved label band) so
 // it shares the row's baseline, but isn't a data-grid-cell: the row reveal
 // never hides it. Once shown, the logo is the link to the About page.
-export function LogoCell({ width, showMark }: LogoCellProps) {
+export function LogoCell({ width, showMark, lift }: LogoCellProps) {
   const cellWidth = width ?? LOGO_WIDTH + LOGO_PAD_LEFT;
   const style = {
     "--cell-w": `${cellWidth}px`,
@@ -95,12 +99,15 @@ export function LogoCell({ width, showMark }: LogoCellProps) {
   return (
     <div className={`${cellStyles.cell} ${styles.cell}`} style={style}>
       {showMark ? (
-        // Opens About as a side sheet from the left (see AboutView).
+        // Opens About as a side sheet from the left (see AboutView); on
+        // phones the logo itself glides up into About's heading.
         <Link
           to="/about"
-          state={ABOUT_SHEET_STATE}
+          state={lift ? ABOUT_LIFT_STATE : ABOUT_SHEET_STATE}
+          onClick={lift ? (event) => liftLogo(event.currentTarget) : undefined}
           className={styles.cellMark}
           aria-label="About"
+          {...{ [ABOUT_LOGO_ATTR]: "" }}
         >
           {/* The loading screen's lighter lettering, as on the About page. */}
           <OverlayMark />

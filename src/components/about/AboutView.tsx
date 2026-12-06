@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { animate, motion } from "framer-motion";
 import { about } from "../../data/about";
 import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
@@ -8,10 +8,15 @@ import { usePageMeta } from "../../hooks/usePageMeta";
 import {
   ABOUT_SHEET_STATE,
   GRID_EXIT_TRANSITION,
+  LIFT_TRANSITION,
   RISE_TRANSITION,
   SHEET_TRANSITION,
 } from "../../utils/motion";
-import { ABOUT_RISE_STATE } from "../../hooks/usePullToAbout";
+import {
+  ABOUT_LIFT_STATE,
+  clearLogoOrigin,
+  peekLogoOrigin,
+} from "../../hooks/usePullToAbout";
 import styles from "./AboutView.module.css";
 
 // Sets a leading clause number ("1. Geltungsbereich") in the display face.
@@ -31,12 +36,45 @@ export function AboutView() {
   usePageMeta("About", about.columns[0]?.join(" "));
   // Like landing on a project, landing here counts as entering the site.
   useEffect(markIntroPlayed, []);
-  // Reached by pulling past the bottom of the mobile index (usePullToAbout):
-  // the page swipes up from below instead of fading in. Read once, so the
+  // Opened from the mobile index (pull, hint or logo tap, usePullToAbout):
+  // the index's logo glides from where it sat at the bottom of the screen up
+  // into this page's heading, while the grid fades out and the rest of the
+  // page fades in around it. Without a recorded position (or with reduced
+  // motion) the page swipes up from below instead. Read once, so the
   // entrance doesn't change mid-animation.
   const { state } = useLocation();
   const enter = (state as { enter?: string } | null)?.enter;
-  const [rise] = useState(() => enter === ABOUT_RISE_STATE.enter);
+  const [origin] = useState(() =>
+    enter === ABOUT_LIFT_STATE.enter &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? peekLogoOrigin()
+      : null,
+  );
+  const [rise] = useState(() => enter === ABOUT_LIFT_STATE.enter && !origin);
+  const logoRef = useRef<HTMLHeadingElement>(null);
+  // FLIP: measure the heading where it rests, then play it from the index
+  // logo's spot (offset and scaled from the top-left corner) back to rest.
+  // Before paint, so the logo never shows at the top first.
+  useLayoutEffect(() => {
+    clearLogoOrigin();
+    const el = logoRef.current;
+    if (!origin || !el) return;
+    const to = el.getBoundingClientRect();
+    if (!to.width) return;
+    const controls = animate(
+      el,
+      {
+        x: [origin.left - to.left, 0],
+        y: [origin.top - to.top, 0],
+        scale: [origin.width / to.width, 1],
+      },
+      LIFT_TRANSITION,
+    );
+    return () => {
+      controls.stop();
+      el.style.transform = "";
+    };
+  }, [origin]);
   // Opened from the index's logo: a side sheet that slides out from the left
   // edge, left to right, over the index, and back to the left when leaving.
   const [sheet] = useState(() => enter === ABOUT_SHEET_STATE.enter);
@@ -44,12 +82,15 @@ export function AboutView() {
   return (
     <motion.div
       className={styles.about}
+      data-enter={origin ? "lift" : undefined}
       // The sheet is promoted to its own layer up front, so the slide doesn't
       // stutter while the browser sets that up on the first frames.
       style={sheet ? { willChange: "transform" } : undefined}
       // Opaque and fixed like the detail page, so it crossfades (or slides)
       // over the grid.
-      initial={sheet ? { x: "-100%" } : rise ? { y: "100%" } : { opacity: 0 }}
+      // The lift needs no entrance of its own: the CSS fades the page in
+      // around the gliding logo.
+      initial={origin ? false : sheet ? { x: "-100%" } : rise ? { y: "100%" } : { opacity: 0 }}
       animate={sheet ? { x: 0 } : rise ? { y: 0 } : { opacity: 1 }}
       exit={
         sheet
@@ -74,7 +115,7 @@ export function AboutView() {
       {about.columns.map((paragraphs, column) => (
         <div key={column} className={styles.column}>
           {column === 0 && (
-            <h1 className={styles.logo} aria-label="julia schäffler">
+            <h1 ref={logoRef} className={styles.logo} aria-label="julia schäffler">
               {/* The lighter lettering of the loading screen, on every
                   screen size. */}
               <OverlayMark className={styles.logoSvg} />

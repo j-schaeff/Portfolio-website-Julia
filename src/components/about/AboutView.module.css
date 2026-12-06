@@ -58,6 +58,36 @@
   height: auto;
 }
 
+/* Opened from the mobile index (AboutView's lift): the logo glides up from
+   the bottom of the screen, scaled from its top-left corner. The page's
+   background fades in while the grid beneath fades out, so the two cross;
+   everything but the logo fades in once the glide is under way. */
+.about[data-enter="lift"] {
+  animation: about-lift-bg 0.35s ease both;
+}
+
+.about[data-enter="lift"] .logo {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.about[data-enter="lift"] > :not(.column),
+.about[data-enter="lift"] .column > :not(.logo) {
+  animation: about-lift-fade 0.6s ease 0.45s both;
+}
+
+@keyframes about-lift-bg {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes about-lift-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Long words hyphenate rather than overflow; the wrap is a fallback for words
    the browser has no hyphenation for. */
 .text {

@@ -6,7 +6,12 @@ import { SITE_DESCRIPTION, usePageMeta } from "../../hooks/usePageMeta";
 import { introPending, markIntroPlayed } from "../../utils/intro";
 import { useRowReveal } from "../../hooks/useRowReveal";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { ABOUT_RISE_STATE, usePullToAbout } from "../../hooks/usePullToAbout";
+import {
+  ABOUT_LIFT_STATE,
+  ABOUT_LOGO_ATTR,
+  liftLogo,
+  usePullToAbout,
+} from "../../hooks/usePullToAbout";
 import { LOGO_KEY, useJustifiedRows } from "../../hooks/useJustifiedRows";
 import {
   ABOUT_SHEET_STATE,
@@ -86,11 +91,16 @@ export function GridView() {
           playVideos={reveal !== "loading"}
         />
       ))}
-      <LogoCell width={widths?.[LOGO_KEY]} showMark={logo === "gone"} />
+      <LogoCell width={widths?.[LOGO_KEY]} showMark={logo === "gone"} lift={isMobile} />
       {/* Phones only: fades in under the logo as the page is pulled up past
           its bottom (usePullToAbout); also tappable once it shows. */}
       {isMobile && logo === "gone" && (
-        <Link to="/about" state={ABOUT_RISE_STATE} className={styles.pullHint}>
+        <Link
+          to="/about"
+          state={ABOUT_LIFT_STATE}
+          className={styles.pullHint}
+          onClick={() => liftLogo(gridRef.current?.querySelector(`[${ABOUT_LOGO_ATTR}]`))}
+        >
           About ↑
         </Link>
       )}

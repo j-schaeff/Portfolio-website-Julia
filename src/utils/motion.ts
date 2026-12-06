@@ -19,6 +19,11 @@ export const GRID_EXIT_TRANSITION = { duration: 0.35, ease: EASE } as const;
 export const SHEET_TRANSITION = { duration: 0.8, ease: [0.32, 0.72, 0, 1] } as const;
 export const ABOUT_SHEET_STATE = { enter: "sheet" } as const;
 
+// Phones open About differently (usePullToAbout): the index's logo glides from
+// the bottom of the screen up into About's heading. The rest of About fades in
+// behind it (AboutView.module.css, delayed to match).
+export const LIFT_TRANSITION = { duration: 0.9, ease: EASE } as const;
+
 // Mobile detail view: once the rise is done, the strip slides a little to the
 // left and back, hinting that it scrolls sideways. Out with the usual ease,
 // back with a gentler in-out.

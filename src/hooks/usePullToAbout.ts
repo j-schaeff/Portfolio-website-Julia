@@ -1,9 +1,34 @@
 import { useEffect, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Router state that tells AboutView it was reached by the pull, so it swipes
-// up from below instead of fading in.
-export const ABOUT_RISE_STATE = { enter: "rise" } as const;
+// Router state that tells AboutView it was opened from the mobile index (the
+// pull, the "About ↑" hint or a tap on the logo): the index's logo glides up
+// from the bottom of the screen into About's heading while the page changes
+// around it. Without a recorded logo position, About swipes up from below.
+export const ABOUT_LIFT_STATE = { enter: "lift" } as const;
+
+// Marks the index's logo link, so the lift can find it.
+export const ABOUT_LOGO_ATTR = "data-about-logo";
+
+// Where the index's logo was on screen when About was opened, handed from the
+// grid to AboutView. A module variable rather than router state, so a refresh
+// of /about (which keeps history state) doesn't replay the glide.
+let logoOrigin: DOMRect | null = null;
+
+// Records the index logo's position and hides it: AboutView's own logo takes
+// its place from the same spot, so there is only ever one on screen.
+export function liftLogo(mark: Element | null | undefined) {
+  if (!(mark instanceof HTMLElement)) return;
+  logoOrigin = mark.getBoundingClientRect();
+  mark.style.visibility = "hidden";
+}
+
+// Read without clearing (React may call a state initializer twice in dev);
+// AboutView clears it once the glide has started.
+export const peekLogoOrigin = () => logoOrigin;
+export const clearLogoOrigin = () => {
+  logoOrigin = null;
+};
 
 // How far (after damping) the page has to be pulled before letting go opens
 // About, and the most it follows the finger.
@@ -19,7 +44,8 @@ const atBottom = () => {
 
 // Mobile index: once the page is scrolled to the bottom (the logo row), pulling
 // further up lifts the grid and fades in an "About" hint under the logo;
-// letting go past PULL_THRESHOLD opens About. The pull is written to the grid
+// letting go past PULL_THRESHOLD opens About, the logo gliding up into its
+// heading. The pull is written to the grid
 // as the --pull CSS variable (no re-render per frame), with data-pull set to
 // "active" while the finger is down and "armed" once past the threshold.
 // The browser's own bounce is cancelled while pulling so the page doesn't
@@ -70,7 +96,10 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
       // Released: the grid eases back (the CSS transition returns once
       // data-pull is gone), or stays lifted while About slides over it.
       if (!open) set(0, false);
-      else navigate("/about", { state: ABOUT_RISE_STATE });
+      else {
+        liftLogo(grid.querySelector(`[${ABOUT_LOGO_ATTR}]`));
+        navigate("/about", { state: ABOUT_LIFT_STATE });
+      }
     };
 
     window.addEventListener("touchstart", onTouchStart, { passive: true });
