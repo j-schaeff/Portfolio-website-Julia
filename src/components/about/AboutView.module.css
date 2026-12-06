@@ -263,6 +263,12 @@
     padding: 0;
   }
 
+  /* A wider break after the bio column's education, before the legal text:
+     96px with the stack's 32px gap. */
+  .column:nth-of-type(1) {
+    margin-bottom: 64px;
+  }
+
   /* A column left blank in the CMS shouldn't add a gap to the stack. */
   .column:empty {
     display: none;

@@ -96,6 +96,18 @@
   aspect-ratio: 122 / 45.83;
 }
 
+/* Hover nudges the logo 10px to the right (the images' lift distance, and
+   their easing: the transition comes from GridItem.module.css's .cell rule,
+   which this cell shares). Triggered from the cell, which doesn't move, so
+   the nudge can't pull the mark out from under the cursor and flicker. Same
+   conditions as the images: mouse only, above the mobile breakpoint. */
+@media (min-width: 561px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cell:hover > .cellMark,
+  .cellMark:focus-visible {
+    transform: translateX(10px);
+  }
+}
+
 .svg {
   display: block;
   width: 100%;
