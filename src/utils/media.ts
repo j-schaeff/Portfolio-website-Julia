@@ -26,7 +26,16 @@ export function dropboxDirect(url: string): string {
 // Web-sized copies made by scripts/optimize-media.mjs: public/images/<path>
 // becomes public/optimized/<path>.<variant>. Only local uploads have copies;
 // anything else (external links, SVGs) is returned unchanged.
-export type MediaVariant = "thumb.webp" | "full.webp" | "thumb.mp4" | "opt.mp4" | "poster.webp";
+// The "-s" variants are the grid's phone-sized copies.
+export type MediaVariant =
+  | "thumb.webp"
+  | "thumb-s.webp"
+  | "full.webp"
+  | "thumb.mp4"
+  | "thumb-s.mp4"
+  | "opt.mp4"
+  | "poster.webp"
+  | "poster-s.webp";
 
 const OPTIMIZABLE = /\.(jpe?g|png|webp|tiff?|avif|mp4|mov|webm|m4v)$/i;
 

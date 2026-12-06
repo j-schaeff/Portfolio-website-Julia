@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { GRID_EXIT_TRANSITION } from "../../utils/motion";
 import { useProjects } from "../../hooks/useProjects";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
@@ -147,7 +147,7 @@ export function DetailView() {
   };
 
   return (
-    <motion.div
+    <m.div
       className={styles.detail}
       // Lets the strip CSS end its images just above the metadata block.
       style={{ "--meta-h": `${metaHeight(projects)}px` } as React.CSSProperties}
@@ -204,6 +204,6 @@ export function DetailView() {
           onSelect={handleProjectSelect}
         />
       )}
-    </motion.div>
+    </m.div>
   );
 }

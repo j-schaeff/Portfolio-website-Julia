@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { animate, motion } from "framer-motion";
+import { animate, m } from "framer-motion";
 import { about } from "../../data/about";
 import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
@@ -80,7 +80,7 @@ export function AboutView() {
   const [sheet] = useState(() => enter === ABOUT_SHEET_STATE.enter);
 
   return (
-    <motion.div
+    <m.div
       className={styles.about}
       data-enter={origin ? "lift" : undefined}
       // The sheet is promoted to its own layer up front, so the slide doesn't
@@ -183,6 +183,6 @@ export function AboutView() {
           ))}
         </ul>
       )}
-    </motion.div>
+    </m.div>
   );
 }

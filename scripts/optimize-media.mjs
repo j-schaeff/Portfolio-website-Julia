@@ -5,12 +5,15 @@
 // to them. The originals stay untouched — they remain what Pages CMS edits, and
 // the app falls back to them if a copy is missing.
 //
-// For each image:  <name>.<ext>.thumb.webp  600px tall, for the index grid
-//                  <name>.<ext>.full.webp   2400px long edge, detail + lightbox
-// For each video:  <name>.<ext>.thumb.mp4   H.264, 600px tall, silent, for the grid
-//                  <name>.<ext>.opt.mp4     H.264, 1280px long edge, detail strip
-//                  <name>.<ext>.poster.webp first frame (or a middle one if
-//                                           the first is blank), 600px tall
+// For each image:  <name>.<ext>.thumb.webp    600px tall, for the index grid
+//                  <name>.<ext>.thumb-s.webp  300px tall, the grid on phones
+//                  <name>.<ext>.full.webp     2400px long edge, detail strip
+// For each video:  <name>.<ext>.thumb.mp4     H.264, 600px tall, silent, for the grid
+//                  <name>.<ext>.thumb-s.mp4   the same, 300px tall, for phones
+//                  <name>.<ext>.opt.mp4       H.264, 1280px long edge, detail strip
+//                  <name>.<ext>.poster.webp   first frame (or a middle one if
+//                                             the first is blank), 600px tall
+//                  <name>.<ext>.poster-s.webp the same, 300px tall, for phones
 // Keep these names in sync with optimizedSrc() in src/utils/media.ts.
 // Each copy's aspect ratio also goes to src/generated/media-aspects.json, and
 // the videos with an audible soundtrack to src/generated/media-audio.json.
@@ -35,10 +38,18 @@ const SILENT_DB = -60;
 // Bump when the settings below change, so every copy is regenerated.
 // 2: posters skip a blank opening frame.
 // 3: videos get a small grid copy (thumb.mp4).
-const VERSION = 3;
+// 4: phone-sized grid copies (thumb-s, poster-s); grid videos' bitrate capped.
+const VERSION = 4;
 
 // 2× the tallest grid image (size 5 ≈ 237px), so thumbnails stay sharp on retina.
 const THUMB_HEIGHT = 600;
+// Phones: grid rows are at most 96px tall (MOBILE_ROW_HEIGHT in
+// useJustifiedRows.ts), so 300px stays sharp at 3× density.
+const THUMB_SMALL_HEIGHT = 300;
+// Bitrate ceilings for the grid's looping clips. CRF alone let busy footage
+// run to ~1 Mbit/s, which a 25-second loop turns into several MB.
+const THUMB_MAXRATE = "700k";
+const THUMB_SMALL_MAXRATE = "350k";
 const FULL_EDGE = 2400;
 const VIDEO_EDGE = 1280;
 
@@ -95,11 +106,13 @@ async function hasFfmpeg() {
 async function optimizeImage(src, base) {
   // rotate() applies the EXIF orientation, which browsers honour on the
   // original but would be lost once sharp strips the metadata.
-  await sharp(src)
-    .rotate()
-    .resize({ height: THUMB_HEIGHT, withoutEnlargement: true })
-    .webp({ quality: 78 })
-    .toFile(`${base}.thumb.webp`);
+  for (const [height, suffix] of [[THUMB_HEIGHT, "thumb"], [THUMB_SMALL_HEIGHT, "thumb-s"]]) {
+    await sharp(src)
+      .rotate()
+      .resize({ height, withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toFile(`${base}.${suffix}.webp`);
+  }
   await sharp(src)
     .rotate()
     .resize({ width: FULL_EDGE, height: FULL_EDGE, fit: "inside", withoutEnlargement: true })
@@ -130,12 +143,14 @@ async function isBlank(png) {
 }
 
 // One H.264 encode of the video. `scale` is the ffmpeg scale filter; `audio`
-// is false for the grid copy, which always plays muted.
-async function encodeVideo(src, out, { scale, crf, audio }) {
+// is false for the grid copy, which always plays muted. `maxrate` caps the
+// bitrate on top of the CRF (constrained quality).
+async function encodeVideo(src, out, { scale, crf, audio, maxrate }) {
+  const cap = maxrate ? ["-maxrate", maxrate, "-bufsize", `${parseInt(maxrate, 10) * 2}k`] : [];
   await run("ffmpeg", [
     "-y", "-loglevel", "error", "-i", src,
     "-vf", scale,
-    "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), "-pix_fmt", "yuv420p",
+    "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), ...cap, "-pix_fmt", "yuv420p",
     ...(audio ? ["-c:a", "aac", "-b:a", "128k"] : ["-an"]),
     // Moves the index to the front so playback starts before the file finishes.
     "-movflags", "+faststart",
@@ -156,11 +171,18 @@ async function optimizeVideo(src, base) {
     crf: 26,
     audio: true,
   });
-  // Grid copy: as tall as the image thumbnails (never upscaled), even width.
+  // Grid copies: as tall as the image thumbnails (never upscaled), even width.
   await encodeVideo(src, `${base}.thumb.mp4`, {
     scale: `scale=-2:'min(${THUMB_HEIGHT},trunc(ih/2)*2)'`,
     crf: 28,
     audio: false,
+    maxrate: THUMB_MAXRATE,
+  });
+  await encodeVideo(src, `${base}.thumb-s.mp4`, {
+    scale: `scale=-2:'min(${THUMB_SMALL_HEIGHT},trunc(ih/2)*2)'`,
+    crf: 30,
+    audio: false,
+    maxrate: THUMB_SMALL_MAXRATE,
   });
 
   // The poster is what shows until the video plays. A video that opens on an
@@ -171,14 +193,18 @@ async function optimizeVideo(src, base) {
     const duration = await videoDuration(src);
     if (duration > 0) frame = await grabFrame(src, duration / 2);
   }
-  await sharp(frame)
-    .resize({ height: THUMB_HEIGHT, withoutEnlargement: true })
-    .webp({ quality: 78 })
-    .toFile(`${base}.poster.webp`);
+  for (const [height, suffix] of [[THUMB_HEIGHT, "poster"], [THUMB_SMALL_HEIGHT, "poster-s"]]) {
+    await sharp(frame)
+      .resize({ height, withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toFile(`${base}.${suffix}.webp`);
+  }
 }
 
 const outputsFor = (base, isVid) =>
-  isVid ? [`${base}.thumb.mp4`, `${base}.opt.mp4`, `${base}.poster.webp`] : [`${base}.thumb.webp`, `${base}.full.webp`];
+  isVid
+    ? [`${base}.thumb.mp4`, `${base}.thumb-s.mp4`, `${base}.opt.mp4`, `${base}.poster.webp`, `${base}.poster-s.webp`]
+    : [`${base}.thumb.webp`, `${base}.thumb-s.webp`, `${base}.full.webp`];
 
 async function main() {
   const { files: previous, audio: previousAudio } = readManifest();

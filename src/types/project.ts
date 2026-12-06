@@ -7,10 +7,13 @@ export interface ProjectImage {
   src: string;
   // Web-sized copies (see src/utils/media.ts): `thumb` for the index grid,
   // `full` for the detail strip. For a video both are the
-  // re-encoded file and `poster` is its first frame.
+  // re-encoded file and `poster` is its first frame. `thumbSmall` and
+  // `posterSmall` are the grid's half-height copies for phones.
   thumb: string;
+  thumbSmall: string;
   full: string;
   poster?: string;
+  posterSmall?: string;
   // Width ÷ height, recorded at build time so the grid can lay out before the
   // media loads. Missing for external links; the grid measures those instead.
   aspect?: number;

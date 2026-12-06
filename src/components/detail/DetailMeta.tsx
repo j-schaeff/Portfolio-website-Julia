@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { Project } from "../../types/project";
 import { ZOOM_TRANSITION } from "../../utils/motion";
 import { JustifiedText } from "../JustifiedText";
@@ -41,7 +41,7 @@ export function DetailMeta({ projects, active }: DetailMetaProps) {
   return (
     // Fades in just behind the strip's rise so the images lead the entrance.
     // This block doesn't remount on project switches, so it plays only once.
-    <motion.div
+    <m.div
       className={styles.meta}
       style={{ height: `${infoHeight}px` }}
       initial={{ opacity: 0 }}
@@ -49,7 +49,7 @@ export function DetailMeta({ projects, active }: DetailMetaProps) {
       transition={{ ...ZOOM_TRANSITION, delay: 0.35 }}
     >
       <MetaContent project={active} />
-    </motion.div>
+    </m.div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { Project } from "../../types/project";
 import { EASE, NUDGE_DELAY, ZOOM_TRANSITION } from "../../utils/motion";
 import { markScrollHintSeen, scrollHintPending } from "../../utils/intro";
@@ -39,7 +39,7 @@ export function ProjectHint({ projects, activeIndex, onSelect }: ProjectHintProp
   const next = projects[(activeIndex + 1) % projects.length];
 
   return (
-    <motion.nav
+    <m.nav
       className={styles.arrows}
       aria-label="Projects"
       initial={{ opacity: 0 }}
@@ -54,7 +54,7 @@ export function ProjectHint({ projects, activeIndex, onSelect }: ProjectHintProp
       >
         <Chevron up />
       </button>
-      <motion.button
+      <m.button
         type="button"
         className={styles.arrow}
         aria-label={next ? `Next project: ${next.title}` : "Next project"}
@@ -68,8 +68,8 @@ export function ProjectHint({ projects, activeIndex, onSelect }: ProjectHintProp
         }
       >
         <Chevron />
-      </motion.button>
-    </motion.nav>
+      </m.button>
+    </m.nav>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
 import { ABOUT_SHEET_STATE } from "../../utils/motion";
@@ -56,7 +56,7 @@ export function OverlayMark({ className = styles.svg }: { className?: string }) 
 export function LogoOverlay() {
   return createPortal(
     <div className={styles.overlay} aria-hidden="true">
-      <motion.div
+      <m.div
         className={styles.overlayMark}
         exit={{ y: "100vh", transition: EXIT }}
       >
@@ -70,7 +70,7 @@ export function LogoOverlay() {
             <div className={styles.band} />
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </div>,
     document.body,
   );

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { motion } from "framer-motion";
 import { useFallbackSrc } from "../../hooks/useFallbackSrc";
 import { useLoopFrom } from "../../hooks/useLoopFrom";
+import { useNearViewport } from "../../hooks/useNearViewport";
 import { gridImageHeight } from "../../utils/imageSize";
 import styles from "./GridImage.module.css";
 
@@ -25,6 +25,10 @@ interface GridImageProps {
   alt: string;
   // Position among the project's grid images; sets its cascading height.
   rank: number;
+  // How urgently to fetch it (see GridView): "high" for the first few cells,
+  // likely the largest thing on a phone's first screen, "eager" for the rest of
+  // the first screen, "lazy" for everything further down.
+  priority: GridPriority;
   isVideo: boolean;
   // Video only: seconds where it opens and loops back to (useLoopFrom).
   start?: number;
@@ -34,9 +38,12 @@ interface GridImageProps {
   onAspect?: (aspect: number) => void;
 }
 
+export type GridPriority = "high" | "eager" | "lazy";
+
 // No layoutId here: opening a project doesn't morph the clicked image. The
-// detail strip rises in from the bottom on its own instead.
-export function GridImage({ src: preferred, original, poster, play, aspect, focus = 50, alt, rank, isVideo, start = 0, onActivate, onAspect: reportUp }: GridImageProps) {
+// detail strip rises in from the bottom on its own instead. Plain elements,
+// not motion ones: the grid's fades run on its container and in CSS.
+export function GridImage({ src: preferred, original, poster, play, aspect, focus = 50, alt, rank, priority, isVideo, start = 0, onActivate, onAspect: reportUp }: GridImageProps) {
   // Height goes through a CSS variable so the mobile layout can override it.
   const style = {
     "--img-h": `${gridImageHeight(rank)}px`,
@@ -76,13 +83,21 @@ export function GridImage({ src: preferred, original, poster, play, aspect, focu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVideo, poster]);
 
-  // Without a poster (an external link) there's nothing to show meanwhile, and
-  // the loading screen waits on the video's first frame, so it starts at once.
-  const startNow = play || !poster;
+  // A video with a poster stays unloaded until it's near the viewport, and
+  // pauses again once scrolled well past, so off-screen clips cost nothing.
+  // Without a poster (an external link) there's nothing to show meanwhile,
+  // and its first frame (or its ratio, if the build couldn't measure it) is
+  // needed up front, so it loads and starts at once as before.
+  const gated = isVideo && !!poster;
+  const near = useNearViewport(mediaRef, gated);
+  const startNow = (play || !poster) && near;
   useEffect(() => {
+    const el = mediaRef.current;
+    if (!isVideo || !el) return;
     // play() rejects if the browser blocks it; the poster stays up then.
-    if (isVideo && startNow) mediaRef.current?.play().catch(() => {});
-  }, [isVideo, startNow, src]);
+    if (startNow) el.play().catch(() => {});
+    else if (gated) el.pause();
+  }, [isVideo, gated, startNow, src]);
 
   // Cached media can finish loading before the load listener is attached.
   useEffect(() => {
@@ -93,7 +108,7 @@ export function GridImage({ src: preferred, original, poster, play, aspect, focu
 
   if (isVideo) {
     return (
-      <motion.video
+      <video
         ref={mediaRef}
         className={styles.image}
         src={src}
@@ -102,7 +117,7 @@ export function GridImage({ src: preferred, original, poster, play, aspect, focu
         muted
         loop={!start}
         playsInline
-        preload={poster ? "metadata" : "auto"}
+        preload={!poster ? "auto" : near ? "metadata" : "none"}
         onClick={onActivate}
         onLoadedMetadata={reportAspect}
         onError={reportBroken}
@@ -112,11 +127,17 @@ export function GridImage({ src: preferred, original, poster, play, aspect, focu
   }
 
   return (
-    <motion.img
+    <img
       ref={mediaRef}
       className={styles.image}
       src={src}
       alt={alt}
+      // Below the first screen, the browser fetches it as it nears the
+      // viewport. Only with a build-time ratio: without one the layout needs
+      // the file to measure, so it can't wait.
+      loading={priority === "lazy" && aspect ? "lazy" : "eager"}
+      // Lowercase: React 18 doesn't know the camelCase prop and warns.
+      {...{ fetchpriority: priority === "high" ? "high" : "auto" }}
       decoding="async"
       draggable={false}
       onClick={onActivate}

@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Montagu Slab";
-  src: url("/fonts/MontaguSlab_120pt-Light.ttf") format("truetype");
+  src: url("/fonts/MontaguSlab_120pt-Light.woff2") format("woff2");
   /* Also claims 400, the weight of text that sets none (descriptions, About).
      Otherwise the browser would pick the Medium below for it, since for 400
      it prefers 500 over 300. */
@@ -16,7 +16,7 @@
    with the 120pt Light above. */
 @font-face {
   font-family: "Montagu Slab";
-  src: url("/fonts/MontaguSlab_120pt-Medium.ttf") format("truetype");
+  src: url("/fonts/MontaguSlab_120pt-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: "A2Z Faucet";
-  src: url("/fonts/A2Z-Faucet-Ultra.otf") format("opentype");
+  src: url("/fonts/A2Z-Faucet-Ultra.woff2") format("woff2");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -35,7 +35,7 @@
    since for weights above 500 the browser looks heavier first. */
 @font-face {
   font-family: "A2Z Faucet";
-  src: url("/fonts/A2Z-Faucet-Black.otf") format("opentype");
+  src: url("/fonts/A2Z-Faucet-Black.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;

@@ -4,7 +4,7 @@ import type { Project } from "../../types/project";
 import { cellKey } from "../../hooks/useJustifiedRows";
 import { prefetchProject } from "../../utils/prefetch";
 import { InfoBlock } from "./InfoBlock";
-import { GridImage } from "./GridImage";
+import { GridImage, type GridPriority } from "./GridImage";
 import styles from "./GridItem.module.css";
 
 interface GridItemProps {
@@ -18,9 +18,24 @@ interface GridItemProps {
   onAspect: (key: string, aspect: number) => void;
   // False while the loading screen is up (see GridImage).
   playVideos: boolean;
+  // Where this project's first grid image falls among all of them, for
+  // gridPriority().
+  firstIndex: number;
+  // Phones: use the half-height copies (their rows are at most 96px tall).
+  small: boolean;
 }
 
-export function GridItem({ project, cellWidths, labelWidth, onAspect, playVideos }: GridItemProps) {
+// The first cells are fetched eagerly (the first few at high priority, since
+// one of them is usually the largest thing on a phone's first screen); the
+// rest load lazily as they near the viewport.
+const HIGH_PRIORITY_CELLS = 3;
+const EAGER_CELLS = 8;
+function gridPriority(index: number): GridPriority {
+  if (index < HIGH_PRIORITY_CELLS) return "high";
+  return index < EAGER_CELLS ? "eager" : "lazy";
+}
+
+export function GridItem({ project, cellWidths, labelWidth, onAspect, playVideos, firstIndex, small }: GridItemProps) {
   const navigate = useNavigate();
   // Hovering any of the project's images lifts all of them (see the hover
   // rule in GridItem.module.css). Leaving waits a beat, so crossing the gap
@@ -83,14 +98,15 @@ export function GridItem({ project, cellWidths, labelWidth, onAspect, playVideos
         key={img.src + i}
       >
         <GridImage
-          src={img.thumb}
+          src={small ? img.thumbSmall : img.thumb}
           original={img.src}
-          poster={img.poster}
+          poster={(small && img.posterSmall) || img.poster}
           aspect={img.aspect}
           focus={img.focus}
           play={playVideos}
           alt={img.alt || `${project.title} — ${i + 1}`}
           rank={rank}
+          priority={gridPriority(firstIndex + rank)}
           isVideo={img.isVideo}
           start={img.start}
           onActivate={go}

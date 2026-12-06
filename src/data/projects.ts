@@ -60,6 +60,7 @@ function withCopies(src: string, video: boolean) {
   const aspect = aspectOf(src);
   if (video) {
     const poster = optimizedSrc(src, "poster.webp");
+    const posterSmall = optimizedSrc(src, "poster-s.webp");
     return {
       src,
       isVideo: true,
@@ -67,8 +68,10 @@ function withCopies(src: string, video: boolean) {
       // A small silent copy for the grid tiles, the 1280px one (with sound)
       // for the detail strip.
       thumb: optimizedSrc(src, "thumb.mp4"),
+      thumbSmall: optimizedSrc(src, "thumb-s.mp4"),
       full: optimizedSrc(src, "opt.mp4"),
       poster: poster === src ? undefined : poster,
+      posterSmall: posterSmall === src ? undefined : posterSmall,
       aspect,
     };
   }
@@ -77,6 +80,7 @@ function withCopies(src: string, video: boolean) {
     isVideo: false,
     hasAudio: false,
     thumb: optimizedSrc(src, "thumb.webp"),
+    thumbSmall: optimizedSrc(src, "thumb-s.webp"),
     full: optimizedSrc(src, "full.webp"),
     aspect,
   };

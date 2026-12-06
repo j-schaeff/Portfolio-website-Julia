@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ImageSize } from "../../types/project";
 import { useFallbackSrc } from "../../hooks/useFallbackSrc";
 import { useLoopFrom } from "../../hooks/useLoopFrom";
@@ -130,7 +130,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
     // beneath it without taking space. The leading mobile video fills the
     // screen, so its toggle sits inside the bottom edge instead.
     return (
-      <motion.div {...motionProps} className={`${imageClass} ${styles.soundBox}`} style={style}>
+      <m.div {...motionProps} className={`${imageClass} ${styles.soundBox}`} style={style}>
         <SoundVideo
           src={src}
           poster={placeholder}
@@ -141,13 +141,13 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
           onReady={handleReady}
           onError={onError}
         />
-      </motion.div>
+      </m.div>
     );
   }
 
   if (isVideo) {
     return (
-      <motion.video
+      <m.video
         {...motionProps}
         ref={videoRef}
         className={imageClass}
@@ -166,7 +166,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
   }
 
   return (
-    <motion.img
+    <m.img
       {...motionProps}
       className={imageClass}
       src={src}

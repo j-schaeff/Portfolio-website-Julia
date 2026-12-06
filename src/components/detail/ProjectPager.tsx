@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { animate, AnimatePresence, motion, PresenceContext } from "framer-motion";
+import { animate, AnimatePresence, m, PresenceContext } from "framer-motion";
 import type { ImageSize, Project } from "../../types/project";
 import {
   NUDGE_DELAY,
@@ -377,7 +377,7 @@ export function ProjectPager({
   return (
     // layoutScroll (here and on each strip): the layout animation measures
     // through both scroll offsets.
-    <motion.div ref={pagerRef} className={styles.pager} layoutScroll>
+    <m.div ref={pagerRef} className={styles.pager} layoutScroll>
       {/* Keep strip images out of the route's AnimatePresence, so they can't
           block the detail route's exit (see ScrollStrip). */}
       <PresenceContext.Provider value={null}>
@@ -404,7 +404,7 @@ export function ProjectPager({
               data-copy={copy}
               aria-hidden={copy ? true : undefined}
             >
-              <motion.div className={styles.strip} layoutScroll>
+              <m.div className={styles.strip} layoutScroll>
                 <div className={styles.group}>
                   {project.images.map((img, i) => (
                     <StripImage
@@ -427,12 +427,12 @@ export function ProjectPager({
                     />
                   ))}
                 </div>
-              </motion.div>
+              </m.div>
               {isLandscapePhone ? (
                 // Sideways: the desktop metadata band under the strip, moving
                 // with its page, and the "next" arrow in the bottom-left
                 // corner where desktop's project arrows sit (ProjectHint).
-                <motion.div
+                <m.div
                   className={styles.band}
                   initial={rise ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
@@ -452,12 +452,12 @@ export function ProjectPager({
                       <span aria-hidden="true">↓</span>
                     </button>
                   )}
-                </motion.div>
+                </m.div>
               ) : (
                 // Outside the strip, so it doesn't scroll sideways. Fades in
                 // behind the rise. In the focused view it also holds the
                 // project's info, between the title and "Next".
-                <motion.div
+                <m.div
                   className={styles.caption}
                   initial={rise ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
@@ -482,7 +482,7 @@ export function ProjectPager({
                         the other way. */}
                     <AnimatePresence>
                       {focused && (
-                        <motion.div
+                        <m.div
                           key="info"
                           className={styles.info}
                           data-contrast="shared"
@@ -513,7 +513,7 @@ export function ProjectPager({
                             <span className={`${styles.label} ${styles.year}`}>{project.year}</span>
                           </div>
                           </div>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   {next && (
@@ -530,12 +530,12 @@ export function ProjectPager({
                       <span aria-hidden="true">↓</span>
                     </button>
                   )}
-                </motion.div>
+                </m.div>
               )}
             </section>
           );
         })}
       </PresenceContext.Provider>
-    </motion.div>
+    </m.div>
   );
 }

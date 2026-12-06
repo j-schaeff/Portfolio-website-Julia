@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useProjects } from "../../hooks/useProjects";
 import { SITE_DESCRIPTION, usePageMeta } from "../../hooks/usePageMeta";
@@ -42,9 +42,19 @@ export function GridView() {
   // Only once the intro is over and the logo is in place.
   const isMobile = useIsMobile();
   usePullToAbout(gridRef, isMobile && logo === "gone");
+  // Each project's first grid cell, counted across the whole grid, so the
+  // first screen's media is fetched first (GridItem's gridPriority()).
+  const firstIndexes = useMemo(() => {
+    let next = 0;
+    return projects.map((project) => {
+      const first = next;
+      next += project.images.filter((img) => !img.hideInGrid).length;
+      return first;
+    });
+  }, [projects]);
 
   return (
-    <motion.main
+    <m.main
       ref={gridRef}
       className={styles.grid}
       data-reveal={reveal ?? undefined}
@@ -81,7 +91,7 @@ export function GridView() {
       <AnimatePresence onExitComplete={logoGone}>
         {logo === "overlay" && <LogoOverlay key="logo-overlay" />}
       </AnimatePresence>
-      {projects.map((project) => (
+      {projects.map((project, p) => (
         <GridItem
           key={project.slug}
           project={project}
@@ -89,6 +99,8 @@ export function GridView() {
           labelWidth={labelWidths?.[project.slug]}
           onAspect={reportAspect}
           playVideos={reveal !== "loading"}
+          firstIndex={firstIndexes[p]}
+          small={isMobile}
         />
       ))}
       <LogoCell width={widths?.[LOGO_KEY]} showMark={logo === "gone"} lift={isMobile} />
@@ -104,6 +116,6 @@ export function GridView() {
           About ↑
         </Link>
       )}
-    </motion.main>
+    </m.main>
   );
 }

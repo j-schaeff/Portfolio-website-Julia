@@ -81,6 +81,8 @@ interface Page {
   body: string;
   // Lazy route chunk to preload, so a direct visit doesn't wait on it.
   chunk?: string;
+  // Extra <link rel="preload"> tags for the <head>.
+  preloads?: string[];
 }
 
 interface Summary {
@@ -149,6 +151,83 @@ function previewUrl(outDir: string, base: string, rel: string): string {
   return isVid ? "" : base + "images/" + rel;
 }
 
+// --- Index preloads ----------------------------------------------------------
+//
+// The index's media is only requested once the app has loaded and rendered,
+// which on a phone's connection is a while after the HTML arrives. Naming the
+// first grid images (and the labels' font) in the HTML lets the browser fetch
+// them in parallel with the script, which brings the loading screen's end, and
+// so the Largest Contentful Paint, forward.
+
+// Keep in sync with useIsMobile.ts / the CSS: portrait phones, and phones
+// held sideways. The desktop query is its complement.
+const MOBILE_MEDIA = "(max-width: 560px), (orientation: landscape) and (max-height: 500px)";
+const DESKTOP_MEDIA = "(min-width: 561px) and (orientation: portrait), (min-width: 561px) and (min-height: 501px)";
+
+// As many as GridItem's HIGH_PRIORITY_CELLS: the cells it fetches first.
+const PRELOAD_CELLS = 3;
+
+// The fonts of the index's first screen: project labels (Faucet at 600) and
+// the List link (700, which resolves to Ultra). Same URLs as index.css.
+const PRELOAD_FONTS = ["fonts/A2Z-Faucet-Black.woff2", "fonts/A2Z-Faucet-Ultra.woff2"];
+
+// Same matching as src/data/projects.ts (orderKey / sortProjects): listed
+// projects in list order, then the rest by year and title.
+const orderKey = (file: string) => slugFromPath(file.normalize("NFC"));
+
+function orderedProjects(content: ReturnType<typeof loadContent>): Data[] {
+  const list = Array.isArray(content.order?.projects) ? (content.order.projects as unknown[]) : [];
+  const position = new Map<string, number>();
+  list.forEach((entry, i) => {
+    const key = orderKey(String(entry ?? ""));
+    if (key && !position.has(key)) position.set(key, i);
+  });
+  return Object.entries(content.projects)
+    .map(([file, fm]) => ({ fm, rank: position.get(orderKey(file)) ?? Infinity }))
+    .sort(
+      (a, b) =>
+        (a.rank === b.rank ? 0 : a.rank - b.rank) ||
+        Number(a.fm.year ?? 0) - Number(b.fm.year ?? 0) ||
+        String(a.fm.title ?? "").localeCompare(String(b.fm.title ?? "")),
+    )
+    .map(({ fm }) => fm);
+}
+
+// Preload tags for the first grid cells: the phone-sized copy on phones, the
+// regular one elsewhere (GridItem picks the same way), a poster for a video.
+// Cells without a copy (external links, SVGs) are counted but skipped.
+function indexPreloads(content: ReturnType<typeof loadContent>, outDir: string, base: string): string[] {
+  const cells: Data[] = [];
+  for (const fm of orderedProjects(content)) {
+    for (const entry of Array.isArray(fm.images) ? fm.images : []) {
+      const e = (typeof entry === "string" ? { image: entry } : entry ?? {}) as Data;
+      if (!e.hideInGrid) cells.push(e);
+    }
+    if (cells.length >= PRELOAD_CELLS) break;
+  }
+
+  const tags: string[] = [];
+  for (const e of cells.slice(0, PRELOAD_CELLS)) {
+    if (e.videoUrl) continue;
+    const rel = uploadPath(String(e.video || e.image || e.src || ""));
+    if (!rel) continue;
+    const isVid = /\.(mp4|mov|webm|m4v|ogv)$/i.test(rel);
+    const [large, small] = isVid ? ["poster.webp", "poster-s.webp"] : ["thumb.webp", "thumb-s.webp"];
+    for (const [variant, media] of [[small, MOBILE_MEDIA], [large, DESKTOP_MEDIA]]) {
+      const copy = `optimized/${rel}.${variant}`;
+      if (!fs.existsSync(path.join(outDir, copy))) continue;
+      tags.push(
+        `<link rel="preload" as="image" href="${escapeHtml(base + copy)}" media="${media}" fetchpriority="high" />`,
+      );
+    }
+  }
+  for (const font of PRELOAD_FONTS) {
+    if (!fs.existsSync(path.join(outDir, font))) continue;
+    tags.push(`<link rel="preload" as="font" type="font/woff2" href="${base + font}" crossorigin />`);
+  }
+  return tags;
+}
+
 // Visually hidden but in the DOM, so a crawler that doesn't run the app
 // still finds the text and links; createRoot() replaces it on mount.
 const HIDDEN =
@@ -170,6 +249,7 @@ function render(template: string, page: Page, site: string, base: string): strin
     page.image ? `<meta property="og:image" content="${site + page.image}" />` : "",
     `<meta name="twitter:card" content="${page.image ? "summary_large_image" : "summary"}" />`,
     page.chunk ? `<link rel="modulepreload" crossorigin href="${base + page.chunk}" />` : "",
+    ...(page.preloads ?? []),
     `<script type="application/ld+json">${JSON.stringify(page.jsonLd).replace(/</g, "\\u003c")}</script>`,
   ]
     .filter(Boolean)
@@ -277,6 +357,7 @@ export function contentPlugin(options: { site: string }): Plugin {
           image: siteImage || undefined,
           jsonLd: { "@context": "https://schema.org", ...person, description: SITE_DESCRIPTION },
           body: `<h1>${escapeHtml(SITE_NAME)}</h1><p>${escapeHtml(SITE_DESCRIPTION)}</p>${nav}${projectLinks}`,
+          preloads: indexPreloads(content, outDir, base),
         },
         {
           route: "/about",

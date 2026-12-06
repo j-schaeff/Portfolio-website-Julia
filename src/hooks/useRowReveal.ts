@@ -27,7 +27,7 @@ export type RevealState = "loading" | "run" | null;
 export type LogoPhase = "overlay" | "leaving" | "gone";
 
 // Milliseconds between each image lighting up.
-const STEP_MS = 120;
+const STEP_MS = 90;
 // Each cell's own fade/rise. Keep in sync with the transition in
 // GridView.module.css.
 const REVEAL_MS = 900;
@@ -42,7 +42,7 @@ const LOGO_DELAY_MS = 200;
 // The logo pulses on its own for at least this long before the reveal starts,
 // even when everything is cached, so the loading screen never just flashes.
 // Counted from mount, so slow loads aren't held up any further.
-const MIN_LOGO_MS = 500;
+const MIN_LOGO_MS = 300;
 
 function prefersReducedMotion(): boolean {
   return (

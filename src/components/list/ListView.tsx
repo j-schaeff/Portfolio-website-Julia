@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { animate, motion } from "framer-motion";
+import { animate, m } from "framer-motion";
 import { useProjects } from "../../hooks/useProjects";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { prefetchProject } from "../../utils/prefetch";
@@ -65,7 +65,7 @@ export function ListView() {
   }, []);
 
   return (
-    <motion.div
+    <m.div
       className={styles.list}
       // Opaque and fixed like About, so it crossfades over the grid.
       initial={{ opacity: 0 }}
@@ -101,14 +101,14 @@ export function ListView() {
               >
                 {project.year || ""}
               </span>
-              <motion.span
+              <m.span
                 className={styles.title}
                 initial={cascade ? { opacity: 0, y: LIST_ROW_RISE } : false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ ...LIST_ROW_TRANSITION, delay: rowDelay(i) }}
               >
                 {project.title}
-              </motion.span>
+              </m.span>
               <span
                 className={styles.type}
                 style={cascade ? { opacity: 0 } : undefined}
@@ -119,6 +119,6 @@ export function ListView() {
           </li>
         ))}
       </ul>
-    </motion.div>
+    </m.div>
   );
 }
