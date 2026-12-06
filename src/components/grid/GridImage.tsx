@@ -12,8 +12,8 @@ interface GridImageProps {
   // A video's first frame: shown until it plays, and what the loading screen
   // waits for instead of the video itself.
   poster?: string;
-  // Videos hold off until the reveal starts, so they don't compete with the
-  // images for bandwidth while the loading screen is up.
+  // Videos hold off until the loading screen has gone, so they don't compete
+  // with the images still revealing for bandwidth.
   play: boolean;
   // Width ÷ height from the build, if known. Sizes the box before the file
   // arrives, so a cell doesn't start at the browser's default video shape (or
@@ -117,7 +117,7 @@ export function GridImage({ src: preferred, original, poster, play, aspect, focu
         muted
         loop={!start}
         playsInline
-        preload={!poster ? "auto" : near ? "metadata" : "none"}
+        preload={!poster ? "auto" : near && play ? "metadata" : "none"}
         onClick={onActivate}
         onLoadedMetadata={reportAspect}
         onError={reportBroken}

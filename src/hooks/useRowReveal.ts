@@ -14,11 +14,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 // CSS off the data-reveal attribute.
 
 // Fresh loads double as the loading screen: the logo covers the page while
-// the images and videos on screen load ("loading"), the reveal then plays
+// the media of the first rows loads ("loading"), the reveal then plays
 // behind it ("run"), and once the first row has revealed and a short pause
 // has passed the logo slides down out of the viewport, leaving its small
-// copy in the grid's last slot. Media below the fold keeps loading after that;
-// waiting for it would hold the logo up for things the visitor can't see.
+// copy in the grid's last slot. The rest of the screen doesn't hold the logo
+// up: each of those cells grows in once its own media has arrived (marked
+// data-ready), on its staggered turn or straight away if that has passed.
+// On a phone's connection waiting for every visible image (about 20) kept the
+// whole page blank for seconds. Media below the fold keeps loading after that;
+// those cells reveal with the last visible one, as before.
 // null skips all of it (returning from a project, or reduced motion).
 export type RevealState = "loading" | "run" | null;
 
@@ -26,11 +30,16 @@ export type RevealState = "loading" | "run" | null;
 // grid's copy remains, and only shows once the big one is out of sight).
 export type LogoPhase = "overlay" | "leaving" | "gone";
 
-// Milliseconds between each image lighting up.
+// Milliseconds between each image lighting up, at most.
 const STEP_MS = 90;
+// The whole stagger, first visible cell to last, fits in this; a screen with
+// many cells (a phone shows about 20) steps faster instead of taking longer.
+const TOTAL_STAGGER_MS = 900;
+// The logo waits for the media of this many rows (the rest reveal as they load).
+const GATE_ROWS = 2;
 // Each cell's own fade/rise. Keep in sync with the transition in
 // GridView.module.css.
-const REVEAL_MS = 900;
+const REVEAL_MS = 800;
 // Rows are detected by vertical overlap; allow for sub-pixel rounding.
 const ROW_TOLERANCE_PX = 10;
 // The on-screen media should be loaded before the reveal, so this is only a
@@ -188,6 +197,17 @@ export function useRowReveal(
   const revealMs = useRef(0);
   // When the logo went up, for MIN_LOGO_MS.
   const shownAt = useRef(performance.now());
+  // When the reveal started, so a cell that's ready late skips the part of
+  // its stagger that has already passed.
+  const runAt = useRef<number | null>(null);
+  // The per-cell waits outlive the "loading" state (the effect below cleans
+  // up when it flips to "run"), so they're cancelled on re-measure or unmount.
+  const lateWaits = useRef<(() => void)[]>([]);
+  const cancelLate = useCallback(() => {
+    lateWaits.current.forEach((cancel) => cancel());
+    lateWaits.current = [];
+  }, []);
+  useEffect(() => cancelLate, [cancelLate]);
 
   useLayoutEffect(() => {
     if (state !== "loading") return;
@@ -210,22 +230,44 @@ export function useRowReveal(
       // Reading order runs top to bottom, so the visible cells are one stretch.
       const visible = cells.filter(onScreen);
       const lastVisible = visible.length ? cells.indexOf(visible[visible.length - 1]) : 0;
+      const step = Math.min(STEP_MS, TOTAL_STAGGER_MS / Math.max(lastVisible, 1));
       // Cells below the fold reveal together with the last visible one, so
       // none is still hidden when the visitor scrolls down.
-      cells.forEach((cell, i) => {
-        cell.style.setProperty("--reveal-delay", `${Math.min(i, lastVisible) * STEP_MS}ms`);
-      });
+      const delays = cells.map((_, i) => Math.round(Math.min(i, lastVisible) * step));
+      cells.forEach((cell, i) => cell.style.setProperty("--reveal-delay", `${delays[i]}ms`));
       // The logo leaves as soon as the first row's images have grown in; the
       // rest of the reveal carries on as it slides away.
       const firstRowLast = Math.min((rows[0]?.length ?? 1) - 1, lastVisible);
-      revealMs.current = firstRowLast * STEP_MS + REVEAL_MS;
+      revealMs.current = delays[firstRowLast] + REVEAL_MS;
 
-      const media = visible.flatMap((cell) =>
-        Array.from(cell.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video")),
-      );
-      cancelWait = whenMediaReady(media, () => {
+      const mediaOf = (cell: HTMLElement) =>
+        Array.from(cell.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video"));
+      const gate = new Set(rows.slice(0, GATE_ROWS).flat().filter((c) => visible.includes(c)));
+      const markReady = (cell: HTMLElement) => cell.setAttribute("data-ready", "");
+      // Below the fold, and the gate's own cells: ready with the reveal.
+      cells.forEach((cell) => {
+        if (gate.has(cell) || !visible.includes(cell)) markReady(cell);
+      });
+      // The rest of the screen: each cell once its media is in. If its turn
+      // in the stagger has passed by then, it starts at once.
+      cancelLate();
+      visible.forEach((cell) => {
+        if (gate.has(cell)) return;
+        lateWaits.current.push(
+          whenMediaReady(mediaOf(cell), () => {
+            const i = cells.indexOf(cell);
+            const elapsed = runAt.current === null ? 0 : performance.now() - runAt.current;
+            cell.style.setProperty("--reveal-delay", `${Math.max(0, delays[i] - elapsed)}ms`);
+            markReady(cell);
+          }),
+        );
+      });
+      cancelWait = whenMediaReady([...gate].flatMap(mediaOf), () => {
         const remaining = MIN_LOGO_MS - (performance.now() - shownAt.current);
-        holdTimer = window.setTimeout(() => setState("run"), Math.max(0, remaining));
+        holdTimer = window.setTimeout(() => {
+          runAt.current = performance.now();
+          setState("run");
+        }, Math.max(0, remaining));
       });
     });
     return () => {
@@ -233,7 +275,7 @@ export function useRowReveal(
       cancelWait();
       window.clearTimeout(holdTimer);
     };
-  }, [state, layoutReady, ref]);
+  }, [state, layoutReady, ref, cancelLate]);
 
   // Once the first row has finished revealing, pause, then send the logo off.
   useEffect(() => {

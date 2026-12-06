@@ -14,10 +14,19 @@ export const GRID_EXIT_TRANSITION = { duration: 0.35, ease: EASE } as const;
 // edge, left to right, over the index, which stays put underneath, and the
 // Index button slides it back to the left. The navigation state marks both directions, so the
 // grid knows to hold still (AnimatedRoutes passes it to the exiting page).
-// A drawer curve: a softer start than EASE and a long, gentle settle, so the
-// whole page sliding doesn't jolt off the mark.
-export const SHEET_TRANSITION = { duration: 0.8, ease: [0.32, 0.72, 0, 1] } as const;
+// An "easy ease" (After Effects' default, 33% influence each side): a slow,
+// symmetric ease in and out, so the whole page sliding neither jolts off the
+// mark nor snaps into place.
+export const EASY_EASE = [0.33, 0, 0.67, 1] as const;
+export const SHEET_TRANSITION = { duration: 1.4, ease: EASY_EASE } as const;
 export const ABOUT_SHEET_STATE = { enter: "sheet" } as const;
+// While the sheet slides, its columns ease in one after the other, name
+// column first, then the Impressum: each fades in while sliding the last
+// SHEET_COLUMN_SHIFT px from the left, with the same easy ease.
+export const SHEET_COLUMN_TRANSITION = { duration: 0.9, ease: EASY_EASE } as const;
+export const SHEET_COLUMN_DELAY = 0.5;
+export const SHEET_COLUMN_STAGGER = 0.35;
+export const SHEET_COLUMN_SHIFT = 48;
 
 // Phones open About differently (usePullToAbout): the index's logo glides from
 // the bottom of the screen up into About's heading. The rest of About fades in

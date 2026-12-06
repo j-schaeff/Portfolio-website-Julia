@@ -167,9 +167,11 @@ const DESKTOP_MEDIA = "(min-width: 561px) and (orientation: portrait), (min-widt
 // As many as GridItem's HIGH_PRIORITY_CELLS: the cells it fetches first.
 const PRELOAD_CELLS = 3;
 
-// The fonts of the index's first screen: project labels (Faucet at 600) and
-// the List link (700, which resolves to Ultra). Same URLs as index.css.
-const PRELOAD_FONTS = ["fonts/A2Z-Faucet-Black.woff2", "fonts/A2Z-Faucet-Ultra.woff2"];
+// The font of the index's first screen: project labels (Faucet at 600). Same
+// URL as index.css. The List link's Ultra (700) isn't preloaded: it's one
+// short word, and on a phone's connection its 46 KB would compete with the
+// first images; it swaps in a moment later.
+const PRELOAD_FONTS = ["fonts/A2Z-Faucet-Black.woff2"];
 
 // Same matching as src/data/projects.ts (orderKey / sortProjects): listed
 // projects in list order, then the rest by year and title.

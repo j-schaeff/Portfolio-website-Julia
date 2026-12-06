@@ -10,6 +10,10 @@ import {
   GRID_EXIT_TRANSITION,
   LIFT_TRANSITION,
   RISE_TRANSITION,
+  SHEET_COLUMN_DELAY,
+  SHEET_COLUMN_SHIFT,
+  SHEET_COLUMN_STAGGER,
+  SHEET_COLUMN_TRANSITION,
   SHEET_TRANSITION,
 } from "../../utils/motion";
 import {
@@ -113,7 +117,17 @@ export function AboutView() {
       </button>
 
       {about.columns.map((paragraphs, column) => (
-        <div key={column} className={styles.column}>
+        <m.div
+          key={column}
+          className={styles.column}
+          initial={sheet ? { opacity: 0, x: -SHEET_COLUMN_SHIFT } : false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            ...SHEET_COLUMN_TRANSITION,
+            // In CMS order: the name column (bio) first, then the Impressum.
+            delay: SHEET_COLUMN_DELAY + SHEET_COLUMN_STAGGER * column,
+          }}
+        >
           {column === 0 && (
             <h1 ref={logoRef} className={styles.logo} aria-label="julia schäffler">
               {/* The lighter lettering of the loading screen, on every
@@ -160,7 +174,7 @@ export function AboutView() {
               })}
             </div>
           )}
-        </div>
+        </m.div>
       ))}
 
       {/* Along the bottom of the viewport: the email link in the right

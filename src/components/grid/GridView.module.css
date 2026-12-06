@@ -21,47 +21,52 @@
    module-scoped.
 
    The image and its label animate separately, so the text is never scaled
-   with the image. The label inherits its cell's --reveal-delay. */
+   with the image. The label inherits its cell's --reveal-delay.
+
+   Once the reveal runs, a cell only comes in when it's data-ready (the hook
+   sets it once the cell's media has loaded); until then it stays hidden. */
 .grid[data-reveal] [data-grid-cell] > :first-child:not([data-grid-label]) {
   /* Grow from a small seed at the image's baseline into full size. */
   transform-origin: bottom center;
 }
 
-.grid[data-reveal="loading"] [data-grid-cell] > :first-child:not([data-grid-label]) {
+.grid[data-reveal="loading"] [data-grid-cell] > :first-child:not([data-grid-label]),
+.grid[data-reveal="run"] [data-grid-cell]:not([data-ready]) > :first-child:not([data-grid-label]) {
   opacity: 0;
   /* The individual scale property, so it never fights the desktop hover
      lift, which uses transform (GridItem.module.css). */
   scale: 0.5;
 }
 
-.grid[data-reveal="run"] [data-grid-cell] > :first-child:not([data-grid-label]) {
+.grid[data-reveal="run"] [data-grid-cell][data-ready] > :first-child:not([data-grid-label]) {
   opacity: 1;
   scale: 1;
   transition:
-    opacity 0.9s ease var(--reveal-delay, 0ms),
-    scale 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    opacity 0.8s ease var(--reveal-delay, 0ms),
+    scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
     /* This rule outranks the hover's own transition; keep its lift easing. */
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Title and type fade in while sliding 24px from the left, the List page's
    hover indent, just after their image starts growing; the type a beat after
-   the title. Keep the offsets in sync with LABEL_LAG_MS in useRowReveal.ts. */
-.grid[data-reveal="loading"] [data-grid-label] span {
+   the title. */
+.grid[data-reveal="loading"] [data-grid-label] span,
+.grid[data-reveal="run"] [data-grid-cell]:not([data-ready]) [data-grid-label] span {
   opacity: 0;
   translate: -24px 0;
 }
 
-.grid[data-reveal="run"] [data-grid-label] span {
+.grid[data-reveal="run"] [data-grid-cell][data-ready] [data-grid-label] span {
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 0.9s ease calc(var(--reveal-delay, 0ms) + 200ms),
-    translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 200ms);
+    opacity 0.8s ease calc(var(--reveal-delay, 0ms) + 150ms),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 150ms);
 }
 
-.grid[data-reveal="run"] [data-grid-label] span:last-child {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 280ms);
+.grid[data-reveal="run"] [data-grid-cell][data-ready] [data-grid-label] span:last-child {
+  transition-delay: calc(var(--reveal-delay, 0ms) + 210ms);
 }
 
 @media (max-width: 560px), (orientation: landscape) and (max-height: 500px) {

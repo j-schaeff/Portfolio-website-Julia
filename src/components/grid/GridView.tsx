@@ -98,7 +98,7 @@ export function GridView() {
           cellWidths={widths}
           labelWidth={labelWidths?.[project.slug]}
           onAspect={reportAspect}
-          playVideos={reveal !== "loading"}
+          playVideos={logo === "gone"}
           firstIndex={firstIndexes[p]}
           small={isMobile}
         />
