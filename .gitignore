@@ -16,3 +16,7 @@ src/generated
 logs
 *.log
 npm-debug.log*
+
+# Test output
+test-results
+playwright-report

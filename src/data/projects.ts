@@ -97,7 +97,7 @@ function clampStart(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-function toImage(entry: unknown): ProjectImage | null {
+export function toImage(entry: unknown): ProjectImage | null {
   // Legacy entries were plain path strings; current entries are objects.
   if (typeof entry === "string") {
     const src = normalizeSrc(entry);
@@ -127,7 +127,7 @@ function toImage(entry: unknown): ProjectImage | null {
   return null;
 }
 
-function toProject(path: string, fm: Record<string, unknown>): Project {
+export function toProject(path: string, fm: Record<string, unknown>): Project {
   const slug = slugFromPath(path);
   // The CMS stores the description as Markdown; only its links are kept.
   const description = parseDescription(String(fm.description ?? ""));
@@ -148,26 +148,33 @@ function toProject(path: string, fm: Record<string, unknown>): Project {
 // The site's project order comes from the single "Project order" list in the
 // CMS (content/order.md), where entries are dragged into place. Entries are
 // project file paths; they're matched by slug so a bare filename works too.
-// A missing file (null here) just means no order. Filenames are NFC-normalised
-// first because macOS can store "ä" decomposed, which would change the slug.
-const orderList = content.order?.projects;
-
+// A missing list (null/undefined) just means no order. Filenames are
+// NFC-normalised first because macOS can store "ä" decomposed, which would
+// change the slug.
 const orderKey = (path: string) => slugFromPath(path.normalize("NFC"));
-const position = new Map<string, number>();
-(Array.isArray(orderList) ? orderList : []).forEach((entry, i) => {
-  const key = orderKey(String(entry ?? ""));
-  if (key && !position.has(key)) position.set(key, i);
-});
 
 // Listed projects first, in list order; anything not listed yet (e.g. a newly
 // created project) follows, by year then title. Entries for deleted files are
 // simply never matched.
-export const projects: Project[] = Object.entries(files)
-  .map(([path, fm]) => ({ project: toProject(path, fm), rank: position.get(orderKey(path)) ?? Infinity }))
-  .sort(
-    (a, b) =>
-      (a.rank === b.rank ? 0 : a.rank - b.rank) ||
-      a.project.year - b.project.year ||
-      a.project.title.localeCompare(b.project.title),
-  )
-  .map(({ project }) => project);
+export function sortProjects(
+  entries: Record<string, Record<string, unknown>>,
+  orderList: unknown,
+): Project[] {
+  const position = new Map<string, number>();
+  (Array.isArray(orderList) ? orderList : []).forEach((entry, i) => {
+    const key = orderKey(String(entry ?? ""));
+    if (key && !position.has(key)) position.set(key, i);
+  });
+
+  return Object.entries(entries)
+    .map(([path, fm]) => ({ project: toProject(path, fm), rank: position.get(orderKey(path)) ?? Infinity }))
+    .sort(
+      (a, b) =>
+        (a.rank === b.rank ? 0 : a.rank - b.rank) ||
+        a.project.year - b.project.year ||
+        a.project.title.localeCompare(b.project.title),
+    )
+    .map(({ project }) => project);
+}
+
+export const projects: Project[] = sortProjects(files, content.order?.projects);

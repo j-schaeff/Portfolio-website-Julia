@@ -19,5 +19,7 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
+  // Tests run under Node (Vitest) and are type-checked by tsconfig.test.json.
+  "exclude": ["src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

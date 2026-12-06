@@ -14,9 +14,18 @@ npm run build    # tsc (type-check) + vite build → dist/
 npm run preview  # preview the production build
 npm run sizes    # write a size into any project image that lacks one
 npm run media    # make web-sized copies of public/images (also runs before dev/build)
+npm test         # type-check the tests, then Vitest: unit tests + checks on the real content
+npm run test:e2e # Playwright smoke tests against dist/ (run `npm run build` first)
 ```
 
-There is **no test suite and no linter configured**. The only automated check is the TypeScript compile in `npm run build` — run it to verify changes.
+There is no linter. Checks: the TypeScript compile in `npm run build`, `npm test` and `npm run test:e2e`. The deploy workflow runs all three and **a failing test stops the deploy** (the live site stays on the last good version); `.github/workflows/test.yml` runs them on pull requests.
+
+## Tests
+
+- **Unit tests (Vitest)** sit next to the code as `*.test.ts` (`src/utils/`, `src/data/`, `scripts/assign-sizes.test.ts`). [vitest.config.ts](vitest.config.ts) reuses the Vite config, so `virtual:content` is the real Markdown. They're excluded from `tsconfig.json` (the app has no Node types) and type-checked by `tsconfig.test.json` instead.
+- **Content checks** in [src/data/projects.test.ts](src/data/projects.test.ts) run on the real `content/`: unique slugs, a title and at least one image per project, `content/order.md` lists only existing files, and every referenced upload exists in `public/`. A CMS edit that breaks one of these fails the deploy, and the message names the file to fix.
+- `src/data/projects.ts` exports `toImage()`, `toProject()` and `sortProjects()` for the tests; `projects` is still the sorted list the app uses. `scripts/assign-sizes.mjs` exports its helpers and only edits files when run as a script.
+- **Browser tests (Playwright)** in `e2e/` run Chromium against `vite preview` of `dist/`, as a desktop and a phone (Pixel 7) project, with reduced motion so the intro doesn't slow them. Every test also fails on page errors, console errors and same-origin requests that return 4xx/5xx (a missing image copy, for example). `e2e/content.ts` reads the projects straight from the Markdown. Run `npx playwright install chromium` once locally.
 
 ## Architecture
 
@@ -60,6 +69,7 @@ src/
     ThemeToggle.tsx        light/dark switch, saved to localStorage
   styles/                  index.css, variables.css (CSS custom properties)
 vite/content.ts            Vite plugin: `virtual:content` (Markdown parsed at build time) + prerendered pages, sitemap, robots, 404
+e2e/                       Playwright browser tests (desktop + phone) against the built site
 content/projects/*.md      project content (one file per project)
 scripts/assign-sizes.mjs   fills missing image sizes (run in the deploy workflow)
 scripts/optimize-media.mjs web-sized copies of public/images → public/optimized (gitignored)

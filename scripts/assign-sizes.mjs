@@ -4,6 +4,7 @@
 // never changed, so after the first fill a project's sizes are fully manual.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 
 const DIR = "content/projects";
@@ -12,7 +13,7 @@ const DIR = "content/projects";
 const RHYTHM_POOL = [2, 3, 4, 5];
 
 // Same as slugFromPath() in src/utils/slug.ts.
-function slugFromFile(file) {
+export function slugFromFile(file) {
   return file
     .replace(/\.md$/i, "")
     .trim()
@@ -21,7 +22,7 @@ function slugFromFile(file) {
     .replace(/^-+|-+$/g, "");
 }
 
-function parseSize(value) {
+export function parseSize(value) {
   const n = Number(String(value ?? "").trim().replace(/^["']|["']$/g, ""));
   return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
 }
@@ -29,7 +30,7 @@ function parseSize(value) {
 // Fills missing (null) sizes with a varied rhythm where no two neighbours share
 // a height. The PRNG is seeded by the project slug rather than Math.random() so
 // re-running the script on the same content picks the same values.
-function resolveRhythm(seed, sizes) {
+export function resolveRhythm(seed, sizes) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
   const random = () => {
@@ -57,7 +58,7 @@ const SIZE_LINE = /^(  - |    )size:(.*)$/;
 
 // Edits the frontmatter line by line instead of re-serialising it, so the rest
 // of the file keeps exactly the formatting Pages CMS wrote.
-function assignSizes(file, raw) {
+export function assignSizes(file, raw) {
   const { data } = matter(raw);
   if (!Array.isArray(data.images)) return null;
 
@@ -108,13 +109,17 @@ function assignSizes(file, raw) {
   return lines.join("\n");
 }
 
-let changed = 0;
-for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith(".md")).sort()) {
-  const full = path.join(DIR, file);
-  const updated = assignSizes(file, fs.readFileSync(full, "utf8"));
-  if (updated === null) continue;
-  fs.writeFileSync(full, updated);
-  console.log(`Assigned sizes in ${full}`);
-  changed++;
+// Only touch the content when run as a script (npm run sizes), not when the
+// tests import the functions above.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  let changed = 0;
+  for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith(".md")).sort()) {
+    const full = path.join(DIR, file);
+    const updated = assignSizes(file, fs.readFileSync(full, "utf8"));
+    if (updated === null) continue;
+    fs.writeFileSync(full, updated);
+    console.log(`Assigned sizes in ${full}`);
+    changed++;
+  }
+  if (!changed) console.log("All images already have a size.");
 }
-if (!changed) console.log("All images already have a size.");
