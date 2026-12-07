@@ -104,7 +104,7 @@ export function GridItem({ project, cellWidths, labelWidth, onAspect, playVideos
           aspect={img.aspect}
           focus={img.focus}
           play={playVideos}
-          alt={img.alt || `${project.title} — ${i + 1}`}
+          alt={img.alt || `${project.title} ${i + 1}`}
           rank={rank}
           priority={gridPriority(firstIndex + rank)}
           isVideo={img.isVideo}

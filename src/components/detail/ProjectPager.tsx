@@ -414,7 +414,7 @@ export function ProjectPager({
                       original={img.src}
                       aspect={img.aspect}
                       placeholder={img.isVideo ? img.poster : img.thumb}
-                      alt={img.alt || `${project.title} — ${i + 1}`}
+                      alt={img.alt || `${project.title} ${i + 1}`}
                       size={img.size}
                       focus={img.focus}
                       largest={largest}

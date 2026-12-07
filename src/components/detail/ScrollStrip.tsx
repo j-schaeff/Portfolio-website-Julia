@@ -58,7 +58,7 @@ export function ScrollStrip({
             original={img.src}
             aspect={img.aspect}
             placeholder={img.isVideo ? img.poster : img.thumb}
-            alt={img.alt || `${activeProject.title} — ${i + 1}`}
+            alt={img.alt || `${activeProject.title} ${i + 1}`}
             size={img.size}
             largest={largest}
             isVideo={img.isVideo}

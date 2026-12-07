@@ -26,7 +26,7 @@ const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
 
 const SITE_NAME = "julia schäffler";
 const SITE_DESCRIPTION =
-  "julia schäffler — creative culinary concepts, art direction, graphic and web design.";
+  "At the intersection of food and design. Art direction, graphic & web design and creative culinary concepts.";
 
 const AI_CRAWLERS = [
   "CCBot",
@@ -134,7 +134,7 @@ function summarize(file: string, fm: Data): Summary {
   let preview: string | undefined;
   images.forEach((entry, i) => {
     const e = (typeof entry === "string" ? { image: entry } : entry ?? {}) as Data;
-    alts.push(String(e.alt || `${title} — ${i + 1}`));
+    alts.push(String(e.alt || `${title} ${i + 1}`));
     if (preview || e.videoUrl) return;
     const src = String(e.video || e.image || e.src || "");
     const rel = uploadPath(src);
@@ -254,6 +254,10 @@ function render(template: string, page: Page, site: string, base: string): strin
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${url}" />`,
+    // Asks AI and dataset crawlers not to train on the text or images. Not a
+    // signal Google reads, so search indexing is unaffected; robots.txt
+    // blocks the known AI crawlers outright.
+    `<meta name="robots" content="noai, noimageai" />`,
     `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${title}" />`,
@@ -384,7 +388,7 @@ export function contentPlugin(options: { site: string }): Plugin {
         {
           route: "/about",
           file: "about.html",
-          title: `About — ${SITE_NAME}`,
+          title: `About · ${SITE_NAME}`,
           description: clip(aboutText[0] || SITE_DESCRIPTION),
           image: siteImage || undefined,
           jsonLd: { "@context": "https://schema.org", "@type": "AboutPage", mainEntity: person },
@@ -394,7 +398,7 @@ export function contentPlugin(options: { site: string }): Plugin {
         {
           route: "/list",
           file: "list.html",
-          title: `List — ${SITE_NAME}`,
+          title: `List · ${SITE_NAME}`,
           description: `All projects by ${SITE_NAME}: ${projects.map((p) => p.title).join(", ")}.`,
           image: siteImage || undefined,
           jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Projects", author: person },
@@ -407,7 +411,7 @@ export function contentPlugin(options: { site: string }): Plugin {
           return {
             route: `/project/${p.slug}`,
             file: `project/${p.slug}.html`,
-            title: `${p.title} — ${SITE_NAME}`,
+            title: `${p.title} · ${SITE_NAME}`,
             description: clip(p.description || `${p.title}${meta ? ` (${meta})` : ""} by ${SITE_NAME}.`),
             image: image || undefined,
             jsonLd: {
