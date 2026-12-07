@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { animate, m } from "framer-motion";
+import { animate, m, useIsPresent } from "framer-motion";
 import { about } from "../../data/about";
 import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import {
-  ABOUT_SHEET_STATE,
   GRID_EXIT_TRANSITION,
   LIFT_TRANSITION,
   RISE_TRANSITION,
@@ -35,9 +35,36 @@ function withNumber(text: string) {
   );
 }
 
-export function AboutView() {
+// `sheet`: opened from the index's logo, a full-screen sheet that slides out
+// from the left edge, left to right, over the index (which AnimatedRoutes
+// keeps mounted, so it shows beside the sheet while it slides), and back to
+// the left when leaving.
+export function AboutView({ sheet = false }: { sheet?: boolean }) {
   const navigate = useNavigate();
+  const isPresent = useIsPresent();
+  // The index's title and description, put back as the sheet starts to close
+  // (the index stays mounted, so it doesn't set them again itself). Read
+  // during the first render, before usePageMeta below replaces them.
+  const [indexMeta] = useState(() =>
+    sheet
+      ? {
+          title: document.title,
+          description: document.querySelector<HTMLMetaElement>('meta[name="description"]')
+            ?.content,
+        }
+      : null,
+  );
   usePageMeta("About", about.columns[0]?.join(" "));
+  useEffect(() => {
+    if (!indexMeta || isPresent) return;
+    document.title = indexMeta.title;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (meta && indexMeta.description !== undefined) meta.content = indexMeta.description;
+  }, [indexMeta, isPresent]);
+  const close = () => navigate("/", { replace: true });
+  // The index stays mounted under the sheet, so it mustn't scroll while
+  // covered; unlocked as soon as the sheet starts sliding away.
+  useBodyScrollLock(sheet && isPresent);
   // Like landing on a project, landing here counts as entering the site.
   useEffect(markIntroPlayed, []);
   // Opened from the mobile index (pull, hint or logo tap, usePullToAbout):
@@ -79,9 +106,6 @@ export function AboutView() {
       el.style.transform = "";
     };
   }, [origin]);
-  // Opened from the index's logo: a side sheet that slides out from the left
-  // edge, left to right, over the index, and back to the left when leaving.
-  const [sheet] = useState(() => enter === ABOUT_SHEET_STATE.enter);
 
   return (
     <m.div
@@ -106,12 +130,9 @@ export function AboutView() {
       <button
         type="button"
         className={styles.back}
-        // The router basename already supplies the deploy subpath. Closing
-        // the sheet tells the index it's being uncovered, so it's simply
-        // there underneath instead of fading in.
-        onClick={() =>
-          navigate("/", { replace: true, state: sheet ? ABOUT_SHEET_STATE : undefined })
-        }
+        // The router basename already supplies the deploy subpath. As a
+        // sheet, it slides back off the index, which is already there.
+        onClick={close}
       >
         Index
       </button>

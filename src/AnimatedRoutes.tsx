@@ -1,9 +1,10 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Navigate, Routes, Route, useLocation, useSearchParams } from "react-router-dom";
 import { GridView } from "./components/grid/GridView";
 import { AboutView, DetailView, ListView, preloadRoutes } from "./routes";
 import { useProjects } from "./hooks/useProjects";
+import { ABOUT_SHEET_STATE } from "./utils/motion";
 
 // Old links were /project?project=<slug>; send them to /project/<slug>.
 function LegacyProject() {
@@ -15,10 +16,24 @@ function LegacyProject() {
 
 export function AnimatedRoutes() {
   const location = useLocation();
+  // About opened from the index's logo is a full-screen sheet that slides
+  // over the index, which stays mounted underneath, so it shows beside the
+  // sheet while it slides in and out: the pages below go on showing "/"
+  // while About plays as a layer of its own. Not on the page load's first
+  // location (a reload keeps the history state), where there is no index to
+  // show yet: there About is a whole page.
+  const [firstKey] = useState(location.key);
+  const sheetOpen =
+    location.pathname === "/about" &&
+    (location.state as { enter?: string } | null)?.enter === ABOUT_SHEET_STATE.enter &&
+    location.key !== firstKey;
+  const pageLocation = sheetOpen ? { ...location, pathname: "/" } : location;
   // Every project shares one key, so switching projects keeps the same
   // DetailView (its rise plays once, the pager keeps its place) while moving
   // between pages still crossfades.
-  const routeKey = location.pathname.startsWith("/project/") ? "/project" : location.pathname;
+  const routeKey = pageLocation.pathname.startsWith("/project/")
+    ? "/project"
+    : pageLocation.pathname;
 
   // Fetch the other pages' code once the browser is idle, so following a link
   // never waits on the network.
@@ -30,22 +45,27 @@ export function AnimatedRoutes() {
   }, []);
 
   return (
-    // `custom` reaches the page that's leaving: how the new one is entering
-    // (e.g. About's side sheet, which the index stays visible under).
-    <AnimatePresence
-      mode="sync"
-      custom={(location.state as { enter?: string } | null)?.enter}
-    >
-      <Routes location={location} key={routeKey}>
-        <Route path="/" element={<GridView />} />
-        <Route path="/project" element={<LegacyProject />} />
-        <Route path="/project/:slug" element={<Suspense fallback={null}><DetailView /></Suspense>} />
-        <Route path="/about" element={<Suspense fallback={null}><AboutView /></Suspense>} />
-        <Route path="/list" element={<Suspense fallback={null}><ListView /></Suspense>} />
-        {/* Unknown paths land on the index's own URL, so CornerNav (which
-            keys off "/") still shows the List link. */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="sync">
+        <Routes location={pageLocation} key={routeKey}>
+          <Route path="/" element={<GridView />} />
+          <Route path="/project" element={<LegacyProject />} />
+          <Route path="/project/:slug" element={<Suspense fallback={null}><DetailView /></Suspense>} />
+          <Route path="/about" element={<Suspense fallback={null}><AboutView /></Suspense>} />
+          <Route path="/list" element={<Suspense fallback={null}><ListView /></Suspense>} />
+          {/* Unknown paths land on the index's own URL, so CornerNav (which
+              keys off "/") still shows the List link. */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AnimatePresence>
+      {/* The side sheet: slides in over the index and back off it. */}
+      <AnimatePresence>
+        {sheetOpen && (
+          <Suspense key="about-sheet" fallback={null}>
+            <AboutView sheet />
+          </Suspense>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

@@ -18,7 +18,10 @@ export const GRID_EXIT_TRANSITION = { duration: 0.35, ease: EASE } as const;
 // symmetric ease in and out, so the whole page sliding neither jolts off the
 // mark nor snaps into place.
 export const EASY_EASE = [0.33, 0, 0.67, 1] as const;
-export const SHEET_TRANSITION = { duration: 1.4, ease: EASY_EASE } as const;
+// The sheet itself takes a stronger easy ease (66% influence each side): it
+// leaves the edge and settles into place more softly than EASY_EASE.
+export const SHEET_EASE = [0.66, 0, 0.34, 1] as const;
+export const SHEET_TRANSITION = { duration: 1.4, ease: SHEET_EASE } as const;
 export const ABOUT_SHEET_STATE = { enter: "sheet" } as const;
 // While the sheet slides, its columns ease in one after the other, name
 // column first, then the Impressum: each fades in while sliding the last
