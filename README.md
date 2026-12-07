@@ -63,7 +63,7 @@ npm run sizes    # fill in a size for any project image that lacks one
 
 Every push to `main` deploys automatically to **GitHub Pages** at [juliaschaeffler.com](https://juliaschaeffler.com) via the [Deploy to GitHub Pages](.github/workflows/deploy.yml) Actions workflow. It first runs `npm run sizes` and commits any newly filled image sizes back to `main`, then builds from the root (`/`) base and copies `index.html` to `404.html` as an SPA fallback. The custom domain is set in the repo's Pages settings; DNS is at GoDaddy.
 
-[netlify.toml](netlify.toml) is kept from the earlier Netlify setup (`npm run build` → `dist`, with an SPA catch-all redirect) but Netlify no longer serves the domain.
+The site was hosted on Netlify earlier; that setup (and `netlify.toml`) has been removed.
 
 Other facts:
 

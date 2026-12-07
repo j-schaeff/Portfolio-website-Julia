@@ -24,6 +24,12 @@
   right: 14px;
 }
 
+/* Above the grid but level with About (z-index 1), which renders later and
+   so covers it: the About sheet slides over the List link and back off it. */
+.list {
+  z-index: 1;
+}
+
 @media (max-width: 560px), (orientation: landscape) and (max-height: 500px) {
   .item {
     top: 12px;

@@ -202,7 +202,8 @@
 }
 
 /* Spans the bottom of the viewport, with the Index button's side offset:
-   the email link sits in the right corner, the rest in the left. */
+   on phones the email link sits at its right end, the rest in the left; on
+   desktop it follows Instagram in the left corner (see above). */
 .links {
   position: fixed;
   left: 14px;
@@ -258,6 +259,25 @@
 @media (hover: hover) {
   .linkRight a:hover {
     translate: -24px 0;
+  }
+}
+
+/* Desktop: the email link sits right after Instagram in the left corner,
+   rather than pushed to the right end, and indents to the right like the
+   others. The query is the inverse of the phone one below. */
+@media not ((max-width: 560px) or ((orientation: landscape) and (max-height: 500px))) {
+  .linkRight {
+    margin-left: 0;
+  }
+
+  .linkRight a:focus-visible {
+    translate: 24px 0;
+  }
+}
+
+@media (hover: hover) and (not ((max-width: 560px) or ((orientation: landscape) and (max-height: 500px)))) {
+  .linkRight a:hover {
+    translate: 24px 0;
   }
 }
 

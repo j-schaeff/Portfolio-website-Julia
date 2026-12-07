@@ -28,6 +28,17 @@ const SITE_NAME = "julia schäffler";
 const SITE_DESCRIPTION =
   "julia schäffler — creative culinary concepts, art direction, graphic and web design.";
 
+const AI_CRAWLERS = [
+  "CCBot",
+  "GPTBot",
+  "ClaudeBot",
+  "Google-Extended",
+  "PerplexityBot",
+  "Bytespider",
+  "Applebot-Extended",
+  "meta-externalagent",
+];
+
 type Data = Record<string, unknown>;
 
 function readFrontmatter(file: string): Data {
@@ -325,7 +336,12 @@ export function contentPlugin(options: { site: string }): Plugin {
       const outDir = path.resolve(config.root, config.build.outDir);
       const indexFile = path.join(outDir, "index.html");
       if (!fs.existsSync(indexFile)) return;
-      const template = fs.readFileSync(indexFile, "utf8");
+      // index.html's comments explain the code to us; they don't need to ship
+      // in every page's source.
+      const template = fs
+        .readFileSync(indexFile, "utf8")
+        .replace(/\s*<!--[\s\S]*?-->/g, "")
+        .replace(/^\s*\/\/.*\n/gm, "");
       const base = config.base;
       const site = options.site.replace(/\/+$/, "");
 
@@ -342,7 +358,11 @@ export function contentPlugin(options: { site: string }): Plugin {
       const firstPreview = projects.find((p) => p.preview)?.preview;
       const siteImage = firstPreview ? previewUrl(outDir, base, firstPreview) : "";
 
-      const aboutText = ["bio", "education", "column2", "column3"]
+      // Only the bio and education go into the crawlable copy. The legal
+      // columns (Impressum, AGB) still show on the About page, but they're
+      // boilerplate, not something search engines or text classifiers should
+      // read as the site's voice.
+      const aboutText = ["bio", "education"]
         .map((k) => String(content.about[k] ?? "").trim())
         .filter(Boolean);
       const aboutHtml = aboutText
@@ -437,7 +457,9 @@ export function contentPlugin(options: { site: string }): Plugin {
       );
       fs.writeFileSync(
         path.join(outDir, "robots.txt"),
-        `User-agent: *\nAllow: /\n\nSitemap: ${site + base}sitemap.xml\n`,
+        // Search engines are welcome; AI training and dataset crawlers aren't.
+        AI_CRAWLERS.map((bot) => `User-agent: ${bot}\nDisallow: /\n\n`).join("") +
+          `User-agent: *\nAllow: /\n\nSitemap: ${site + base}sitemap.xml\n`,
       );
     },
   };

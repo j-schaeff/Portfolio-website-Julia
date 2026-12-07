@@ -177,8 +177,9 @@ export function AboutView() {
         </m.div>
       ))}
 
-      {/* Along the bottom of the viewport: the email link in the right
-          corner, the others (Instagram) in the left. */}
+      {/* Along the bottom of the viewport: the others (Instagram) in the left
+          corner, the email link right after them on desktop (the right corner
+          on phones). */}
       {about.links.length > 0 && (
         <ul className={styles.links}>
           {about.links.map((link) => (
