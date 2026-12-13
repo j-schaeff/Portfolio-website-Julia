@@ -25,7 +25,7 @@ import styles from "./ListView.module.css";
 export function ListView() {
   const { projects } = useProjects();
   const navigate = useNavigate();
-  usePageMeta("List", `All projects: ${projects.map((p) => p.title).join(", ")}.`);
+  usePageMeta(`All projects: ${projects.map((p) => p.title).join(", ")}.`);
   // Like About, landing here counts as entering the site.
   useEffect(markIntroPlayed, []);
   // The row cascade plays on the first visit per page load; read in the

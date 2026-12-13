@@ -123,6 +123,27 @@ content:
             type: string
             description: A web address, or mailto:you@example.com for email.
 
+  # Site-wide settings. The favicon files (favicon.svg/.ico, the home-screen
+  # icons and site.webmanifest) are made from the upload at build time by
+  # scripts/favicons.mjs.
+  - name: site
+    label: Site settings
+    type: file
+    path: content/site.md
+    format: yaml-frontmatter
+    fields:
+      - name: favicon
+        label: Favicon
+        type: image
+        description: The icon in the browser tab and on phone home screens. Upload an svg (best) or a square png of at least 512×512. It shows on the live site a few minutes after saving; browsers can keep the old icon a little longer.
+        options:
+          extensions: [svg, png]
+      - name: faviconDarkMode
+        label: Light favicon in dark mode
+        type: boolean
+        default: true
+        description: For a one-colour svg, show it light on browsers set to dark mode so it stays visible. Turn off for a multi-colour icon.
+
   # One list that sets the order of the projects on the site; drag entries to
   # reorder. Read by src/data/projects.ts, where unlisted projects go last.
   - name: order

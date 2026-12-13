@@ -4,16 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/optimize-media.mjs",
+    "predev": "node scripts/optimize-media.mjs && node scripts/favicons.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/optimize-media.mjs",
+    "prebuild": "node scripts/optimize-media.mjs && node scripts/favicons.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "tsc -p tsconfig.test.json && vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "sizes": "node scripts/assign-sizes.mjs",
-    "media": "node scripts/optimize-media.mjs"
+    "media": "node scripts/optimize-media.mjs",
+    "favicons": "node scripts/favicons.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.43.0",

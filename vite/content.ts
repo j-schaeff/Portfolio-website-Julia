@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -248,10 +249,12 @@ const HIDDEN =
 
 function render(template: string, page: Page, site: string, base: string): string {
   const url = site + base + page.route.replace(/^\//, "");
+  // The tab title is always the site's name; og:title (share previews) and
+  // the JSON-LD still name the page.
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const head = [
-    `<title>${title}</title>`,
+    `<title>${escapeHtml(SITE_NAME)}</title>`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${url}" />`,
     // Asks AI and dataset crawlers not to train on the text or images. Not a
@@ -283,6 +286,20 @@ function render(template: string, page: Page, site: string, base: string): strin
     );
 }
 
+// Hash of the favicon files scripts/favicons.mjs wrote into public/, for the
+// ?v= of index.html's icon links: browsers cache favicons hard, so a new
+// upload in Pages CMS needs a new URL to show up.
+const FAVICON_FILES = ["favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-512.png"];
+
+function faviconVersion(publicDir: string): string {
+  const hash = crypto.createHash("sha1");
+  for (const name of FAVICON_FILES) {
+    const file = path.join(publicDir, name);
+    if (fs.existsSync(file)) hash.update(fs.readFileSync(file));
+  }
+  return hash.digest("hex").slice(0, 8);
+}
+
 export function contentPlugin(options: { site: string }): Plugin {
   let config: ResolvedConfig;
   // Lazy route chunks by the component file they come from.
@@ -297,6 +314,10 @@ export function contentPlugin(options: { site: string }): Plugin {
 
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : undefined;
+    },
+
+    transformIndexHtml(html) {
+      return html.replace(/__FAVICON_V__/g, faviconVersion(config.publicDir));
     },
 
     load(id) {

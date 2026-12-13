@@ -4,7 +4,12 @@ import { projectPath, projects, sample } from "./content";
 test("a project page loads directly", async ({ page }) => {
   await page.goto(projectPath(sample.slug));
   await expect(page.getByRole("heading", { name: sample.title }).first()).toBeVisible();
-  await expect(page).toHaveTitle(new RegExp(sample.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  // The tab always shows the site's name; the share preview names the project.
+  await expect(page).toHaveTitle("julia schäffler");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    new RegExp(sample.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+  );
 });
 
 test("old ?project= links redirect", async ({ page }) => {

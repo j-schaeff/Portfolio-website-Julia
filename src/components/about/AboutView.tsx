@@ -42,22 +42,20 @@ function withNumber(text: string) {
 export function AboutView({ sheet = false }: { sheet?: boolean }) {
   const navigate = useNavigate();
   const isPresent = useIsPresent();
-  // The index's title and description, put back as the sheet starts to close
+  // The index's description, put back as the sheet starts to close
   // (the index stays mounted, so it doesn't set them again itself). Read
   // during the first render, before usePageMeta below replaces them.
   const [indexMeta] = useState(() =>
     sheet
       ? {
-          title: document.title,
           description: document.querySelector<HTMLMetaElement>('meta[name="description"]')
             ?.content,
         }
       : null,
   );
-  usePageMeta("About", about.columns[0]?.join(" "));
+  usePageMeta(about.columns[0]?.join(" "));
   useEffect(() => {
     if (!indexMeta || isPresent) return;
-    document.title = indexMeta.title;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (meta && indexMeta.description !== undefined) meta.content = indexMeta.description;
   }, [indexMeta, isPresent]);

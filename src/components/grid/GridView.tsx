@@ -20,7 +20,7 @@ import styles from "./GridView.module.css";
 
 export function GridView() {
   const { projects } = useProjects();
-  usePageMeta(undefined, SITE_DESCRIPTION);
+  usePageMeta(SITE_DESCRIPTION);
   const gridRef = useRef<HTMLElement>(null);
   // Logo + row reveal only when the visitor first enters the site (or
   // refreshes); coming back from a project just fades the grid in.

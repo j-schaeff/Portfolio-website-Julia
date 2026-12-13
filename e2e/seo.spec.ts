@@ -19,11 +19,14 @@ for (const { path } of pages) {
   });
 }
 
-test("project pages carry their own title", async ({ request }) => {
+// The tab title is always the site's name; the share preview (og:title)
+// names the project.
+test("project pages keep the site's tab title and name the project in og:title", async ({ request }) => {
   for (const p of projects) {
     const html = await (await request.get(projectPath(p.slug))).text();
-    const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
-    expect(title, p.file).toContain(p.title.replace(/&/g, "&amp;"));
+    expect(html.match(/<title>([^<]*)<\/title>/)?.[1], p.file).toBe("julia schäffler");
+    const ogTitle = html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? "";
+    expect(ogTitle, p.file).toContain(p.title.replace(/&/g, "&amp;"));
   }
 });
 

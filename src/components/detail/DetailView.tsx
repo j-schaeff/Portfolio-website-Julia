@@ -27,7 +27,7 @@ export function DetailView() {
     ? Math.max(projects.findIndex((project) => project.slug === projectSlug), 0)
     : 0;
   const active = projects[activeIndex] ?? projects[0];
-  usePageMeta(active?.title, active?.description);
+  usePageMeta(active?.description);
   // Switching projects swaps the URL in place, so the back button still
   // leads out of the project page rather than through every project seen.
   const setProject = (next: string) =>
