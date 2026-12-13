@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>julia schäffler</title>
     <meta name="description" content="At the intersection of food and design. Art direction, graphic &amp; web design and creative culinary concepts." />
-    <!-- The SVG switches its own fill with prefers-color-scheme. -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <!-- The SVG switches its own fill with prefers-color-scheme (it must stay
+         valid XML, or browsers drop it). The ICO/PNG copies are fallbacks for
+         browsers without SVG favicons (older Safari), the iOS home screen and
+         the Android manifest; regenerate them if the mark changes. -->
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script>
       // Apply the saved theme before first paint to avoid a flash. Light by
       // default, regardless of the OS preference. Keep the key in sync with
