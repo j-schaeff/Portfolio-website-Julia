@@ -1,17 +1,13 @@
 ---
-bio: >-
-  At the intersection of food and design.
+bio: |-
+  Art direction, graphic & web design.
 
-
-  Art direction, graphic & web design and creative culinary concepts.
-education: >-
+  Anything with, about or for the intersection of food and design.
+education: |-
   Current
-
   Design and Narrative Media, die Angewandte
 
-
   2023
-
   BFA in Communication Design, Northeastern University
 column2: >-
   # Impressum
