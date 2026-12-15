@@ -120,7 +120,7 @@ column2: >-
   Verbraucher:innen gelten die gesetzlichen Gerichtsstände. Zwingende
   Schutzvorschriften ihres Aufenthaltsstaats bleiben unberührt.
 links:
-  - label: Electronic Mail
+  - label: E–Mail
     url: hi@juliaschaeffler.com
   - label: "@j.schaeff"
     url: https://instagram.com/j.schaeff
