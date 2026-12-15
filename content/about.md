@@ -1,6 +1,6 @@
 ---
 bio: |-
-  Art direction, graphic & web design.
+  Art direction, graphic & web design and experiences.
 
   Anything at the intersection of food and design.
 education: |-
