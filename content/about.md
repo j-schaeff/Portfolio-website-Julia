@@ -21,7 +21,7 @@ column2: >-
   1020, Österreich
 
 
-  > juliaschaeffler99@gmail.com
+  > hi@juliaschaeffler.com
 
   +43 6641290193
 
