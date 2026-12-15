@@ -2,7 +2,7 @@
 bio: |-
   Art direction, graphic & web design.
 
-  Anything with, about or for the intersection of food and design.
+  Anything at the intersection of food and design.
 education: |-
   Current
   Design and Narrative Media, die Angewandte
