@@ -118,3 +118,35 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Pages can report success while serving part of the site as empty files
+  # (index.html, scripts and images came back with 0 bytes on 2026-12-13).
+  # Compare every file of the deployed artifact with what the live site
+  # serves; retried for a few minutes while the CDN catches up. If it still
+  # fails, the log lists the files: re-run the deploy job to publish again.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download deployed artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: deployed
+
+      - name: Unpack
+        run: mkdir site && tar -xf deployed/artifact.tar -C site
+
+      - name: Check the live site
+        env:
+          VERIFY_ATTEMPTS: 6
+          VERIFY_WAIT_MS: 30000
+        run: node scripts/verify-deploy.mjs site

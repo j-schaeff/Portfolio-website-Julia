@@ -113,6 +113,8 @@ Styling is **CSS Modules** (`*.module.css`) plus shared CSS variables in [src/st
 
 Pushing to `main` deploys to **GitHub Pages** ([.github/workflows/](.github/workflows/)), served at the custom domain `juliaschaeffler.com` (set in the repo's Pages settings, DNS at GoDaddy). Because of the custom domain the build uses the default `/` base (see `base` in [vite.config.ts](vite.config.ts)); the build itself writes `404.html` for the SPA fallback (see Prerendered pages above). If you change the `base` handling, keep it in sync with `normalizeSrc()`, which relies on `import.meta.env.BASE_URL`. Removing the custom domain would require `DEPLOY_BASE=/Portfolio-website-Julia/` again.
 
+After deploying, the workflow's `verify` job runs [scripts/verify-deploy.mjs](scripts/verify-deploy.mjs): every file of the deployed artifact must be served by the live site at its built length (Pages once reported success while serving ~200 files, `index.html` and the main script among them, as empty). A failure lists the files; re-running the deploy job publishes again. Run it by hand with `node scripts/verify-deploy.mjs dist`.
+
 The site was hosted on Netlify earlier; that setup (and `netlify.toml`) has been removed.
 
 Content edits usually come through Pages CMS (which commits to `main`). Be deliberate about committing/pushing — every push to `main` ships to production.
