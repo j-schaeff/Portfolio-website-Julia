@@ -121,7 +121,7 @@ column2: >-
   Schutzvorschriften ihres Aufenthaltsstaats bleiben unberührt.
 links:
   - label: Electronic Mail
-    url: juliaschaeffler99@gmail.com
+    url: hi@juliaschaeffler.com
   - label: "@j.schaeff"
     url: https://instagram.com/j.schaeff
 ---
