@@ -17,11 +17,19 @@ test("old ?project= links redirect", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${projectPath(sample.slug)}$`));
 });
 
-test("unknown pages fall back to the index", async ({ page }) => {
-  // The 404 page itself is expected here; any other failure still counts.
+test("unknown pages show the 404 page, which links back to the index", async ({ page }) => {
+  // The 404 response itself is expected here; any other failure still counts.
   page.removeAllListeners("response");
   await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to the index" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("a link to a project that doesn't exist shows the 404 page", async ({ page }) => {
+  page.removeAllListeners("response");
+  await page.goto("/project/no-such-project");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
 });
 
 test("desktop arrows move to the next project", async ({ page, isMobile }) => {

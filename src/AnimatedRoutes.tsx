@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Navigate, Routes, Route, useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { GridView } from "./components/grid/GridView";
+import { NotFoundView } from "./components/NotFoundView";
 import { AboutView, DetailView, ListView, preloadRoutes } from "./routes";
 import { useProjects } from "./hooks/useProjects";
 import { ABOUT_SHEET_STATE } from "./utils/motion";
@@ -12,6 +13,19 @@ function LegacyProject() {
   const { projects } = useProjects();
   const slug = params.get("project") ?? projects[0]?.slug;
   return <Navigate to={slug ? `/project/${encodeURIComponent(slug)}` : "/"} replace />;
+}
+
+// A project link whose project doesn't exist (renamed or deleted) shows the
+// 404 page rather than quietly opening another project.
+function ProjectRoute() {
+  const { slug } = useParams();
+  const { projects } = useProjects();
+  if (!projects.some((project) => project.slug === slug)) return <NotFoundView />;
+  return (
+    <Suspense fallback={null}>
+      <DetailView />
+    </Suspense>
+  );
 }
 
 export function AnimatedRoutes() {
@@ -50,12 +64,11 @@ export function AnimatedRoutes() {
         <Routes location={pageLocation} key={routeKey}>
           <Route path="/" element={<GridView />} />
           <Route path="/project" element={<LegacyProject />} />
-          <Route path="/project/:slug" element={<Suspense fallback={null}><DetailView /></Suspense>} />
+          <Route path="/project/:slug" element={<ProjectRoute />} />
           <Route path="/about" element={<Suspense fallback={null}><AboutView /></Suspense>} />
           <Route path="/list" element={<Suspense fallback={null}><ListView /></Suspense>} />
-          {/* Unknown paths land on the index's own URL, so CornerNav (which
-              keys off "/") still shows the List link. */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Any other address: the 404 page, with a link back to the index. */}
+          <Route path="*" element={<NotFoundView />} />
         </Routes>
       </AnimatePresence>
       {/* The side sheet: slides in over the index and back off it. */}

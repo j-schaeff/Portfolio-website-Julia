@@ -473,10 +473,18 @@ export function contentPlugin(options: { site: string }): Plugin {
       }
 
       // SPA fallback for anything else (e.g. old /project?project= links,
-      // which the app redirects). The plain template, marked noindex.
+      // which the app redirects); the app shows its 404 page (NotFoundView)
+      // for addresses it doesn't know. The template, marked noindex, with the
+      // same message in #root for visitors without JavaScript (React
+      // replaces it on mount).
+      const notFoundCopy =
+        `<main><h1>404</h1><p>This page doesn’t exist, or it has moved.</p>` +
+        `<p><a href="${base}">Back to the index</a></p></main>`;
       fs.writeFileSync(
         path.join(outDir, "404.html"),
-        template.replace("</title>", '</title>\n    <meta name="robots" content="noindex" />'),
+        template
+          .replace("</title>", '</title>\n    <meta name="robots" content="noindex" />')
+          .replace('<div id="root"></div>', `<div id="root">${notFoundCopy}</div>`),
       );
 
       const today = new Date().toISOString().slice(0, 10);
