@@ -6,3 +6,40 @@
   background: var(--hairline);
   box-shadow: 0 8px 22px var(--shadow);
 }
+
+/* A video with a poster (GridImage.tsx): a box in the cell's place, holding
+   the poster image with the video stacked on top. Without an intrinsic size
+   of its own it takes its width from the aspect ratio set inline. Its layers
+   fill it and inherit the fit and focus the grid sets on the cell's first
+   child (contain, or the phones' cover crop). */
+.posterBox {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+  object-position: inherit;
+}
+
+/* Transparent until it's showing a frame, then a short fade over the poster. */
+.video {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.video[data-showing] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video {
+    transition: none;
+  }
+}

@@ -241,8 +241,12 @@ export function useRowReveal(
       const firstRowLast = Math.min((rows[0]?.length ?? 1) - 1, lastVisible);
       revealMs.current = delays[firstRowLast] + REVEAL_MS;
 
+      // A video shown over its poster <img> (GridImage) is waited on through
+      // that image: the video itself only loads once the reveal has started.
       const mediaOf = (cell: HTMLElement) =>
-        Array.from(cell.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video"));
+        Array.from(cell.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video")).filter(
+          (el) => !(el instanceof HTMLVideoElement && el.parentElement?.querySelector(":scope > img")),
+        );
       const gate = new Set(rows.slice(0, GATE_ROWS).flat().filter((c) => visible.includes(c)));
       const markReady = (cell: HTMLElement) => cell.setAttribute("data-ready", "");
       // Below the fold, and the gate's own cells: ready with the reveal.

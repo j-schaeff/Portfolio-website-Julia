@@ -16,6 +16,22 @@ test("index images load", async ({ page }) => {
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 });
 
+test("index videos show their poster as an image, loaded with the page", async ({ page }) => {
+  // A <video poster> loads late and at low priority, leaving a grey box; the
+  // grid shows the poster as an <img> under the video instead (GridImage).
+  await page.goto("/");
+  const cells = page.locator("[data-grid-cell]:has(video)");
+  const count = await cells.count();
+  for (let i = 0; i < count; i++) {
+    const poster = cells.nth(i).locator("img");
+    await expect(poster).toHaveAttribute("src", /\.poster(-s)?\.webp$/);
+    await expect(poster).toHaveAttribute("loading", "eager");
+    await expect
+      .poll(() => poster.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+  }
+});
+
 test("clicking a project opens its page", async ({ page }) => {
   await page.goto("/");
   const p = projects[0];
