@@ -32,10 +32,11 @@ export const clearLogoOrigin = () => {
 
 // How far (after damping) the page has to be pulled before letting go opens
 // About, and the most it follows the finger.
-export const PULL_THRESHOLD = 80;
-const PULL_MAX = 140;
-// The page follows the finger at half speed, like a rubber band.
-const DAMPING = 0.5;
+// Kept short (about 80px of finger travel) so the pull is easy to finish.
+export const PULL_THRESHOLD = 56;
+const PULL_MAX = 120;
+// The page follows the finger a little slower than it moves, like a rubber band.
+const DAMPING = 0.7;
 
 const atBottom = () => {
   const scroller = document.scrollingElement ?? document.documentElement;
@@ -76,7 +77,14 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (startY === null || event.touches.length !== 1) return;
+      if (event.touches.length !== 1) return;
+      // A swipe that only reaches the bottom partway through flows straight
+      // into the pull, counted from where the page stopped, so it doesn't
+      // need a second swipe.
+      if (startY === null) {
+        if (atBottom()) startY = event.touches[0].clientY;
+        return;
+      }
       const dy = startY - event.touches[0].clientY;
       if (dy <= 0) {
         // Back down past the start: hand the gesture to normal scrolling,
