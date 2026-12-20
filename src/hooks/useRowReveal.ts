@@ -49,9 +49,10 @@ const MAX_WAIT_MS = 15000;
 // Pause between the reveal finishing and the logo leaving.
 const LOGO_DELAY_MS = 200;
 // The logo pulses on its own for at least this long before the reveal starts,
-// even when everything is cached, so the loading screen never just flashes.
+// even when everything is cached, so the loading screen never just flashes
+// and the logo gets a moment by itself before the projects come in.
 // Counted from mount, so slow loads aren't held up any further.
-const MIN_LOGO_MS = 300;
+const MIN_LOGO_MS = 1200;
 
 function prefersReducedMotion(): boolean {
   return (
