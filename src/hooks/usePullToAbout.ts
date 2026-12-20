@@ -34,9 +34,9 @@ export const clearLogoOrigin = () => {
 // About, and the most it follows the finger.
 // Kept short (about 80px of finger travel) so the pull is easy to finish.
 export const PULL_THRESHOLD = 56;
-const PULL_MAX = 120;
+export const PULL_MAX = 120;
 // The page follows the finger a little slower than it moves, like a rubber band.
-const DAMPING = 0.7;
+export const DAMPING = 0.7;
 
 const atBottom = () => {
   const scroller = document.scrollingElement ?? document.documentElement;

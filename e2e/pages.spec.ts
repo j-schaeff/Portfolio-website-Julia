@@ -1,0 +1,142 @@
+import type { CDPSession, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { projectPath, projects, sample } from "./content";
+
+// The About page, the index logo's label, the phone's pull to About, the
+// phone pager's loading and theme switch, and a sweep of every page.
+
+test("every project page loads without errors", async ({ page }) => {
+  // The fixture fails the test on any page error, console error or missing file.
+  for (const p of projects) {
+    await page.goto(projectPath(p.slug));
+    await expect(page.getByRole("heading", { name: p.title }).first()).toBeAttached();
+  }
+});
+
+test("About lists the work experience after the education", async ({ page, isMobile }) => {
+  await page.goto("/about");
+  const work = page.getByText("Then & now", { exact: true });
+  await expect(work).toBeVisible();
+  if (isMobile) {
+    // The first screen is the bio and experience; the Impressum starts below it.
+    const impressum = page.getByRole("heading", { name: "Impressum" });
+    const top = (await impressum.boundingBox())!.y;
+    expect(top).toBeGreaterThan(page.viewportSize()!.height);
+  }
+});
+
+test("the index logo is labelled About on desktop only", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const logo = page.getByRole("link", { name: "About" }).first();
+  await logo.scrollIntoViewIfNeeded();
+  const label = logo.getByText("About", { exact: true });
+  if (isMobile) {
+    await expect(label).toBeHidden();
+    return;
+  }
+  await expect(label).toBeVisible();
+  // It sits above the logo.
+  const l = (await label.boundingBox())!;
+  const mark = (await logo.locator("svg").boundingBox())!;
+  expect(l.y + l.height).toBeLessThanOrEqual(mark.y);
+  await label.click();
+  await expect(page).toHaveURL(/\/about$/);
+});
+
+test.describe("phone", () => {
+  test.beforeEach(({ isMobile }) => test.skip(!isMobile, "phone layout only"));
+
+  async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, steps = 12) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: from }] });
+    for (let i = 1; i <= steps; i++) {
+      const y = from + ((to - from) * i) / steps;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  async function atBottom(page: Page) {
+    await page.goto("/");
+    await page.getByRole("link", { name: "About" }).first().waitFor();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(300);
+  }
+
+  test("pulling up past the bottom of the index opens About", async ({ page }) => {
+    await atBottom(page);
+    const cdp = await page.context().newCDPSession(page);
+    await touchDrag(cdp, 200, 600, 400);
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("a short pull springs back without opening About", async ({ page }) => {
+    await atBottom(page);
+    const cdp = await page.context().newCDPSession(page);
+    await touchDrag(cdp, 200, 600, 570);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("pulling down at the top of About goes back to the index", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByText("Then & now", { exact: true })).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    await touchDrag(cdp, 200, 300, 500);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("a short pull down on About springs back", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByText("Then & now", { exact: true })).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    await touchDrag(cdp, 200, 300, 330);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("pulling down further down About only scrolls it back up", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByText("Then & now", { exact: true })).toBeVisible();
+    // Scroll About's own scroller down a little, then drag down by less than that.
+    const scroller = page.locator("[class*=about]").first();
+    await scroller.evaluate((el) => (el.scrollTop = 400));
+    const cdp = await page.context().newCDPSession(page);
+    await touchDrag(cdp, 200, 300, 450);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("opening a project loads only it and its neighbours", async ({ page }) => {
+    await page.goto(projectPath(sample.slug));
+    await page.waitForTimeout(1000);
+    const offenders = await page.evaluate(() => {
+      const pages = [...document.querySelectorAll<HTMLElement>("section[data-project-slug]:not([data-copy])")];
+      const slugs = pages.map((p) => p.dataset.projectSlug!);
+      const active = decodeURIComponent(location.pathname.split("/").pop()!);
+      const i = slugs.indexOf(active);
+      const n = slugs.length;
+      const near = new Set([slugs[(i - 1 + n) % n], active, slugs[(i + 1) % n]]);
+      return [...document.querySelectorAll<HTMLElement>("section[data-project-slug]")]
+        .filter((p) => !near.has(p.dataset.projectSlug!))
+        .filter((p) => p.querySelector("img[src], video[src]"))
+        .map((p) => p.dataset.projectSlug);
+    });
+    expect(offenders).toEqual([]);
+  });
+
+  test("the theme switch shows in the focused view and hides on the full-screen image", async ({ page }) => {
+    await page.goto(projectPath(sample.slug));
+    const html = page.locator("html");
+    const toggle = page.getByRole("button", { name: /^Switch to (light|dark) mode$/ });
+    await expect(html).toHaveAttribute("data-hide-theme-switch", "");
+    await expect(toggle).toBeHidden();
+
+    const title = page.getByRole("button", { name: sample.title, expanded: false });
+    await title.click();
+    await expect(html).not.toHaveAttribute("data-hide-theme-switch", "");
+    await expect(toggle).toBeVisible();
+
+    await page.getByRole("button", { name: sample.title, expanded: true }).click();
+    await expect(html).toHaveAttribute("data-hide-theme-switch", "");
+  });
+});

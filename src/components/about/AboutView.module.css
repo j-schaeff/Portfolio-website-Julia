@@ -352,3 +352,49 @@
     columns: 2;
   }
 }
+
+/* Phones: pull down past the top to go back to the index (usePullToIndex).
+   Everything but the hint moves down by --pull, uncovering the hint at the
+   top; it follows the finger directly, then eases back on release. */
+.pullHint {
+  display: none;
+}
+
+@media (max-width: 560px), (orientation: landscape) and (max-height: 500px) {
+  .about > :not(.pullHint) {
+    translate: 0 var(--pull, 0px);
+    transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .about[data-pull] > :not(.pullHint) {
+    transition: none;
+  }
+
+  /* Set like the index's "About ↑" hint (GridView.module.css). */
+  .pullHint {
+    display: block;
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02";
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg);
+    opacity: calc(var(--pull-p, 0) * 0.8);
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .about[data-pull] .pullHint {
+    transition: none;
+  }
+
+  .about[data-pull="armed"] .pullHint {
+    opacity: 1;
+  }
+}

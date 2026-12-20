@@ -7,7 +7,10 @@ import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { usePullToIndex } from "../../hooks/usePullToIndex";
 import {
+  EASE,
   GRID_EXIT_TRANSITION,
   LIFT_TRANSITION,
   RISE_TRANSITION,
@@ -82,6 +85,16 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
   );
   const [rise] = useState(() => enter === ABOUT_LIFT_STATE.enter && !origin);
   const logoRef = useRef<HTMLHeadingElement>(null);
+  // Phones: pulling down past the top of the page goes back to the index
+  // (usePullToIndex), the reverse of the index's pull up. Let go far enough
+  // and the page carries on down out of view instead of fading.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
+  const [pulledAway, setPulledAway] = useState(false);
+  usePullToIndex(pageRef, isMobile && !sheet, () => {
+    setPulledAway(true);
+    close();
+  });
   // FLIP: measure the heading where it rests, then play it from the index
   // logo's spot (offset and scaled from the top-left corner) back to rest.
   // Before paint, so the logo never shows at the top first.
@@ -108,6 +121,7 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
 
   return (
     <m.div
+      ref={pageRef}
       className={styles.about}
       data-enter={origin ? "lift" : undefined}
       // The sheet is promoted to its own layer up front, so the slide doesn't
@@ -122,10 +136,20 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
       exit={
         sheet
           ? { x: "-100%", transition: SHEET_TRANSITION }
+          : pulledAway
+          ? { y: "100%", transition: { duration: 0.5, ease: EASE } }
           : { opacity: 0, transition: GRID_EXIT_TRANSITION }
       }
       transition={sheet ? SHEET_TRANSITION : rise ? RISE_TRANSITION : GRID_EXIT_TRANSITION}
     >
+      {/* Phones: uncovered above the page as it's pulled down past its top
+          (usePullToIndex); fades in with the pull. */}
+      {isMobile && !sheet && (
+        <span className={styles.pullHint} aria-hidden="true">
+          Index ↓
+        </span>
+      )}
+
       <button
         type="button"
         className={styles.back}

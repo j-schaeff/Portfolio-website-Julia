@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { domAnimation, LazyMotion } from "framer-motion";
+import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { BrowserRouter } from "react-router-dom";
 import { ProjectsProvider } from "./context/ProjectsContext";
 import { AnimatedRoutes } from "./AnimatedRoutes";
@@ -14,14 +14,19 @@ export default function App() {
   // get only the animation features the site uses (no layout animations or
   // drag), which keeps the first download smaller. `strict` throws on a
   // stray `motion.*`, so a full-size one can't slip back in unnoticed.
+  // reducedMotion="user": for visitors who ask their system for reduced
+  // motion, every m.* animation drops its movement (the project rise, the
+  // switch's waterfall, the About sheet) and keeps only its fades.
   return (
     <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <ProjectsProvider>
           <CornerNav />
           <AnimatedRoutes />
         </ProjectsProvider>
       </BrowserRouter>
+      </MotionConfig>
     </LazyMotion>
   );
 }
