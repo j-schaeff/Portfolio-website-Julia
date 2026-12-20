@@ -10,10 +10,8 @@ import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePullToIndex } from "../../hooks/usePullToIndex";
 import {
-  EASE,
   GRID_EXIT_TRANSITION,
   LIFT_TRANSITION,
-  RISE_TRANSITION,
   SHEET_COLUMN_DELAY,
   SHEET_COLUMN_SHIFT,
   SHEET_COLUMN_STAGGER,
@@ -73,7 +71,7 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
   // the index's logo glides from where it sat at the bottom of the screen up
   // into this page's heading, while the grid fades out and the rest of the
   // page fades in around it. Without a recorded position (or with reduced
-  // motion) the page swipes up from below instead. Read once, so the
+  // motion) the page just fades in over the index. Read once, so the
   // entrance doesn't change mid-animation.
   const { state } = useLocation();
   const enter = (state as { enter?: string } | null)?.enter;
@@ -83,18 +81,14 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
       ? peekLogoOrigin()
       : null,
   );
-  const [rise] = useState(() => enter === ABOUT_LIFT_STATE.enter && !origin);
   const logoRef = useRef<HTMLHeadingElement>(null);
   // Phones: pulling down past the top of the page goes back to the index
   // (usePullToIndex), the reverse of the index's pull up. Let go far enough
-  // and the page carries on down out of view instead of fading.
+  // and the page fades out where it was pulled to, uncovering the index (no
+  // sheet sliding off it).
   const pageRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const [pulledAway, setPulledAway] = useState(false);
-  usePullToIndex(pageRef, isMobile && !sheet, () => {
-    setPulledAway(true);
-    close();
-  });
+  usePullToIndex(pageRef, isMobile && !sheet, close);
   // FLIP: measure the heading where it rests, then play it from the index
   // logo's spot (offset and scaled from the top-left corner) back to rest.
   // Before paint, so the logo never shows at the top first.
@@ -131,16 +125,14 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
       // over the grid.
       // The lift needs no entrance of its own: the CSS fades the page in
       // around the gliding logo.
-      initial={origin ? false : sheet ? { x: "-100%" } : rise ? { y: "100%" } : { opacity: 0 }}
-      animate={sheet ? { x: 0 } : rise ? { y: 0 } : { opacity: 1 }}
+      initial={origin ? false : sheet ? { x: "-100%" } : { opacity: 0 }}
+      animate={sheet ? { x: 0 } : { opacity: 1 }}
       exit={
         sheet
           ? { x: "-100%", transition: SHEET_TRANSITION }
-          : pulledAway
-          ? { y: "100%", transition: { duration: 0.5, ease: EASE } }
           : { opacity: 0, transition: GRID_EXIT_TRANSITION }
       }
-      transition={sheet ? SHEET_TRANSITION : rise ? RISE_TRANSITION : GRID_EXIT_TRANSITION}
+      transition={sheet ? SHEET_TRANSITION : GRID_EXIT_TRANSITION}
     >
       {/* Phones: uncovered above the page as it's pulled down past its top
           (usePullToIndex); fades in with the pull. */}

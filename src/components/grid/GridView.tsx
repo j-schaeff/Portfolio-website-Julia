@@ -28,7 +28,7 @@ export function GridView() {
   useEffect(markIntroPlayed, []);
   const { widths, labelWidths, mobileRows, reportAspect } = useJustifiedRows(gridRef, projects);
   const { state: reveal, logo, logoGone } = useRowReveal(gridRef, freshLoad, widths !== null);
-  // Phones: pulling past the logo at the bottom opens About (it swipes up).
+  // Phones: pulling past the logo at the bottom opens About.
   // Only once the intro is over and the logo is in place.
   const isMobile = useIsMobile();
   usePullToAbout(gridRef, isMobile && logo === "gone");

@@ -5,7 +5,7 @@ import { DAMPING, PULL_MAX, PULL_THRESHOLD } from "./usePullToAbout";
 // (usePullToAbout): once About is scrolled to its top, pulling further down
 // drags the page with the finger (damped, like a rubber band) and uncovers an
 // "Index" hint above it; letting go past PULL_THRESHOLD calls `onRelease`
-// (AboutView slides the page away downward to the index). A shorter pull
+// (AboutView fades the page out, uncovering the index). A shorter pull
 // eases back. The same distance and feel as the pull up, so the two read as
 // one gesture each way.
 //

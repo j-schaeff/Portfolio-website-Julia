@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 // Router state that tells AboutView it was opened from the mobile index (the
 // pull, the "About ↑" hint or a tap on the logo): the index's logo glides up
 // from the bottom of the screen into About's heading while the page changes
-// around it. Without a recorded logo position, About swipes up from below.
+// around it. Without a recorded logo position, About just fades in.
 export const ABOUT_LIFT_STATE = { enter: "lift" } as const;
 
 // Marks the index's logo link, so the lift can find it.
