@@ -42,8 +42,8 @@
   opacity: 1;
   scale: 1;
   transition:
-    opacity 0.8s ease var(--reveal-delay, 0ms),
-    scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    opacity 1.3s ease var(--reveal-delay, 0ms),
+    scale 1.3s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
     /* This rule outranks the hover's own transition; keep its lift easing. */
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -61,12 +61,12 @@
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 0.8s ease calc(var(--reveal-delay, 0ms) + 150ms),
-    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 150ms);
+    opacity 1.3s ease calc(var(--reveal-delay, 0ms) + 250ms),
+    translate 1.3s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 250ms);
 }
 
 .grid[data-reveal="run"] [data-grid-cell][data-ready] [data-grid-label] span:last-child {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 210ms);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 350ms);
 }
 
 @media (max-width: 560px), (orientation: landscape) and (max-height: 500px) {

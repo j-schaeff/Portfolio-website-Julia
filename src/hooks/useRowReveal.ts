@@ -31,15 +31,15 @@ export type RevealState = "loading" | "run" | null;
 export type LogoPhase = "overlay" | "leaving" | "gone";
 
 // Milliseconds between each image lighting up, at most.
-const STEP_MS = 90;
+const STEP_MS = 150;
 // The whole stagger, first visible cell to last, fits in this; a screen with
 // many cells (a phone shows about 20) steps faster instead of taking longer.
-const TOTAL_STAGGER_MS = 900;
+const TOTAL_STAGGER_MS = 1600;
 // The logo waits for the media of this many rows (the rest reveal as they load).
 const GATE_ROWS = 2;
 // Each cell's own fade/rise. Keep in sync with the transition in
 // GridView.module.css.
-const REVEAL_MS = 800;
+const REVEAL_MS = 1300;
 // Rows are detected by vertical overlap; allow for sub-pixel rounding.
 const ROW_TOLERANCE_PX = 10;
 // The on-screen media should be loaded before the reveal, so this is only a
