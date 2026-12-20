@@ -11,6 +11,7 @@ import { ScrollStrip } from "./ScrollStrip";
 import { ProjectPager } from "./ProjectPager";
 import { DetailMeta, metaHeight } from "./DetailMeta";
 import { ProjectHint } from "./ProjectHint";
+import { prefetchProject } from "../../utils/prefetch";
 import styles from "./DetailView.module.css";
 
 export function DetailView() {
@@ -37,6 +38,20 @@ export function DetailView() {
   const wheelDeltaRef = useRef(0);
   const lastTriggerRef = useRef(0);
   const lastWheelRef = useRef(0);
+  // Set by a switch, cleared once the wheel goes quiet: one gesture (with a
+  // trackpad's momentum tail) switches one project, never two mid-animation.
+  const gestureLockedRef = useRef(false);
+
+  // Desktop: warm the neighbouring projects' first images, so a scroll lands
+  // on images that are already there and the switch's rise stays smooth.
+  useEffect(() => {
+    if (isMobile || projects.length < 2) return;
+    const n = projects.length;
+    for (const i of [activeIndex + 1, activeIndex - 1]) {
+      const neighbour = projects[(i + n) % n];
+      if (neighbour) prefetchProject(neighbour);
+    }
+  }, [activeIndex, projects, isMobile]);
 
   useEffect(() => {
     // On mobile the projects are a real vertical scroller (ProjectPager), so
@@ -49,13 +64,22 @@ export function DetailView() {
 
       // A pause ends the gesture, so stray vertical drift from earlier swipes
       // can't add up to a project switch.
-      if (now - lastWheelRef.current > 200) wheelDeltaRef.current = 0;
+      const quiet = now - lastWheelRef.current > 200;
+      if (quiet) {
+        wheelDeltaRef.current = 0;
+        gestureLockedRef.current = false;
+      }
       lastWheelRef.current = now;
 
       // Horizontal swipes belong to the media strip; trackpads add a little
       // vertical drift to them, which mustn't count toward switching projects.
       if (Math.abs(event.deltaX) > Math.abs(deltaY)) {
         wheelDeltaRef.current = 0;
+        return;
+      }
+
+      if (gestureLockedRef.current) {
+        event.preventDefault();
         return;
       }
 
@@ -79,6 +103,7 @@ export function DetailView() {
       const direction = wheelDeltaRef.current > 0 ? 1 : -1;
       wheelDeltaRef.current = 0;
       lastTriggerRef.current = now;
+      gestureLockedRef.current = true;
 
       const nextIndex = (activeIndex + direction + projects.length) % projects.length;
       const nextProject = projects[nextIndex];

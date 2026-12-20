@@ -97,6 +97,9 @@ function pageLuminance(): number {
 interface Media {
   el: HTMLImageElement | HTMLVideoElement;
   rect: DOMRect;
+  // The part of rect not clipped away by an ancestor (clippedRect): only
+  // text over this counts as over the media.
+  shown: DOMRect;
   // How the picture sits in its box: cropped to fill it (object-fit: cover)
   // or whole inside it, and its object-position as 0–1 fractions.
   cover: boolean;
@@ -136,17 +139,50 @@ function mediaLuminance(
   return luminance(s.data[i], s.data[i + 1], s.data[i + 2]);
 }
 
+// The part of an element's box that actually shows: its rect cut down by
+// every ancestor that clips its overflow. The desktop strip hides images
+// below its edge as they rise in on a project switch (ScrollStrip); without
+// this they'd count as behind the metadata under the strip, and its text
+// would flash to the other colour.
+function clippedRect(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  let left = r.left;
+  let top = r.top;
+  let right = r.right;
+  let bottom = r.bottom;
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(a);
+    const clipsX = overflowX !== "visible";
+    const clipsY = overflowY !== "visible";
+    if (!clipsX && !clipsY) continue;
+    const c = a.getBoundingClientRect();
+    if (clipsX) {
+      left = Math.max(left, c.left);
+      right = Math.min(right, c.right);
+    }
+    if (clipsY) {
+      top = Math.max(top, c.top);
+      bottom = Math.min(bottom, c.bottom);
+    }
+  }
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
+
 function visibleMedia(): Media[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const out: Media[] = [];
   document.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video").forEach((el) => {
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    if (rect.right < 0 || rect.bottom < 0 || rect.left > vw || rect.top > vh) return;
+    const full = el.getBoundingClientRect();
+    if (full.width === 0 || full.height === 0) return;
+    if (full.right < 0 || full.bottom < 0 || full.left > vw || full.top > vh) return;
+    // Points outside the shown part are skipped; the full box still maps
+    // them onto the picture (mediaLuminance).
+    const shown = clippedRect(el);
+    if (shown.width === 0 || shown.height === 0) return;
     const { objectFit, objectPosition } = getComputedStyle(el);
     const [posX, posY] = objectPosition.split(" ").map(positionFraction);
-    out.push({ el, rect, cover: objectFit === "cover", posX, posY: posY ?? 0.5 });
+    out.push({ el, rect: full, shown, cover: objectFit === "cover", posX, posY: posY ?? 0.5 });
   });
   return out;
 }
@@ -196,7 +232,7 @@ function read(target: HTMLElement, media: Media[], page: number, into: Reading) 
       let lum: number | undefined = page;
       for (let i = media.length - 1; i >= 0; i--) {
         const m = media[i];
-        if (x < m.rect.left || x > m.rect.right || y < m.rect.top || y > m.rect.bottom) continue;
+        if (x < m.shown.left || x > m.shown.right || y < m.shown.top || y > m.shown.bottom) continue;
         const l = mediaLuminance(m, x, y);
         if (l !== undefined && !into.video && m.el instanceof HTMLVideoElement) into.video = m;
         // Over unreadable media we can't tell; leave the point out.

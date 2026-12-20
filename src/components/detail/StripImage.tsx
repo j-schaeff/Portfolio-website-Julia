@@ -10,7 +10,15 @@ import {
   detailImageHeight,
   FOCUS_SIDE_GUTTER,
 } from "../../utils/imageSize";
-import { RISE_STAGGER, RISE_TRANSITION } from "../../utils/motion";
+import {
+  RISE_STAGGER,
+  RISE_TRANSITION,
+  SWITCH_ENTER_DELAY,
+  SWITCH_EXIT_STAGGER,
+  SWITCH_EXIT_TRANSITION,
+  SWITCH_LIFT,
+  type SwitchCustom,
+} from "../../utils/motion";
 import styles from "./StripImage.module.css";
 
 interface StripImageProps {
@@ -38,6 +46,12 @@ interface StripImageProps {
   start?: number;
   // Play the page-entrance rise from the bottom on mount.
   rise: boolean;
+  // Desktop project switch instead (ScrollStrip): the rise from this far (px,
+  // negative comes down from above), held back until the old images are gone.
+  switchFrom?: number;
+  // Desktop strip: leaves on a project switch by fading and lifting away (its
+  // exit; direction from the AnimatePresence custom, SwitchCustom).
+  switchable?: boolean;
   // Fires once the media knows its own dimensions (loaded / metadata).
   onReady?: () => void;
   // Mobile pager only (ProjectPager): the project's images are tapped into
@@ -51,7 +65,7 @@ interface StripImageProps {
   load?: boolean;
 }
 
-export function StripImage({ index, src: preferred, original, alt, size, focus = 50, largest, isVideo, hasAudio = false, start = 0, rise, onReady, aspect, placeholder, focused = false, onTap, load = true }: StripImageProps) {
+export function StripImage({ index, src: preferred, original, alt, size, focus = 50, largest, isVideo, hasAudio = false, start = 0, rise, switchFrom, switchable = false, onReady, aspect, placeholder, focused = false, onTap, load = true }: StripImageProps) {
   // A phone held sideways sizes its images like desktop: a share of the strip
   // height (its pager shows the desktop metadata band beneath, see
   // ProjectPager), so nothing fills the screen.
@@ -122,12 +136,35 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
   // In the mobile pager the media's height eases between the normal and the
   // focused view (a CSS transition, .resizes), so the real box resizes and
   // the width follows each frame; ProjectPager slides the strip in step.
-  const motionProps = {
-    initial: rise ? { y: window.innerHeight } : false,
-    animate: { y: 0 },
-    transition: { ...RISE_TRANSITION, delay: RISE_STAGGER * Math.min(index, 8) },
-    onClick: onTap,
-  } as const;
+  const step = Math.min(index, 8);
+  const exitProps = switchable
+    ? ({
+        variants: {
+          exit: ({ direction }: SwitchCustom) => ({
+            y: -direction * SWITCH_LIFT,
+            opacity: 0,
+            transition: { ...SWITCH_EXIT_TRANSITION, delay: SWITCH_EXIT_STAGGER * step },
+          }),
+        },
+        exit: "exit",
+      } as const)
+    : {};
+  const motionProps =
+    switchFrom !== undefined
+      ? ({
+          initial: { y: switchFrom },
+          animate: { y: 0 },
+          transition: { ...RISE_TRANSITION, delay: SWITCH_ENTER_DELAY + RISE_STAGGER * step },
+          onClick: onTap,
+          ...exitProps,
+        } as const)
+      : ({
+          initial: rise ? { y: window.innerHeight } : false,
+          animate: { y: 0 },
+          transition: { ...RISE_TRANSITION, delay: RISE_STAGGER * step },
+          onClick: onTap,
+          ...exitProps,
+        } as const);
   const imageClass = onTap ? `${styles.image} ${styles.resizes}` : styles.image;
 
   if (isVideo && hasAudio) {

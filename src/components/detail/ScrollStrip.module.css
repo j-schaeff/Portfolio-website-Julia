@@ -45,6 +45,14 @@
   pointer-events: auto;
 }
 
+/* Desktop videos take no pointer input (no controls; a sound video's toggle
+   is a separate button), so the wheel always reaches the page and switches
+   projects: some embedded browsers (VS Code's preview) keep wheel events
+   over a <video> to themselves. */
+.group video {
+  pointer-events: none;
+}
+
 @media (max-width: 560px) {
   .strip {
     height: 100dvh;

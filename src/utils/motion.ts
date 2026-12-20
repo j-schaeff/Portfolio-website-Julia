@@ -7,6 +7,24 @@ export const ZOOM_TRANSITION = { duration: 0.6, ease: EASE } as const;
 // rise up from below, one after another, left to right.
 export const RISE_TRANSITION = { duration: 0.9, ease: EASE } as const;
 export const RISE_STAGGER = 0.06;
+// Desktop project switch (scrolling, ScrollStrip): out, then in. The old
+// project's images fade and lift away SWITCH_LIFT px in the scroll direction
+// (up when moving on), one after another, left to right; once that wave has
+// passed, the new ones play the page's own entrance, the rise
+// (RISE_TRANSITION, RISE_STAGGER), from the opposite side. Each new image
+// starts after the old one in its place has gone, so the two never overlap.
+// Images only: the metadata just swaps to the new project's text.
+export const SWITCH_LIFT = 48;
+export const SWITCH_EXIT_TRANSITION = { duration: 0.3, ease: [0.4, 0, 1, 1] } as const;
+export const SWITCH_EXIT_STAGGER = 0.04;
+export const SWITCH_ENTER_DELAY = 0.3;
+// The AnimatePresence `custom` of a switch: which way it goes. Read by the
+// leaving images' exit at the moment they leave, so it's always the current
+// switch's.
+export interface SwitchCustom {
+  direction: 1 | -1;
+}
+
 // Exit fade for the index: short, so it clears before the images settle.
 export const GRID_EXIT_TRANSITION = { duration: 0.35, ease: EASE } as const;
 
