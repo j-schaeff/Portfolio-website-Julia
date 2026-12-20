@@ -9,6 +9,8 @@ education: |-
 
   2023
   BFA in Communication Design, Northeastern University
+workHeading: Then & now
+work: Hej Studio, Friendship.is, Büro X, Trinsic and more.
 column2: >-
   # Impressum
 

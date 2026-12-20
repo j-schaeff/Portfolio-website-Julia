@@ -45,20 +45,26 @@ interface StripImageProps {
   focused?: boolean;
   // A tap on the media. Passing it also animates size changes (see below).
   onTap?: () => void;
+  // False holds off fetching anything (the media and its placeholder): the
+  // mobile pager keeps every project mounted, but only loads the one in view
+  // and its neighbours, so they don't all compete with it for bandwidth.
+  load?: boolean;
 }
 
-export function StripImage({ index, src: preferred, original, alt, size, focus = 50, largest, isVideo, hasAudio = false, start = 0, rise, onReady, aspect, placeholder, focused = false, onTap }: StripImageProps) {
+export function StripImage({ index, src: preferred, original, alt, size, focus = 50, largest, isVideo, hasAudio = false, start = 0, rise, onReady, aspect, placeholder, focused = false, onTap, load = true }: StripImageProps) {
   // A phone held sideways sizes its images like desktop: a share of the strip
   // height (its pager shows the desktop metadata band beneath, see
   // ProjectPager), so nothing fills the screen.
   const isMobile = useIsMobile();
   const isLandscapePhone = useIsLandscapePhone();
   const isPhonePortrait = isMobile && !isLandscapePhone;
-  const { src, isOriginal, fallBack } = useFallbackSrc(preferred, original);
+  const fallback = useFallbackSrc(preferred, original);
+  const { isOriginal, fallBack } = fallback;
+  const src = load ? fallback.src : undefined;
   const onError = isOriginal ? undefined : fallBack;
   const videoRef = useRef<HTMLVideoElement>(null);
   // The sound video handles its own start (SoundVideo).
-  useLoopFrom(videoRef, isVideo && !hasAudio ? start : 0, src);
+  useLoopFrom(videoRef, isVideo && !hasAudio ? start : 0, src ?? "");
   const [loaded, setLoaded] = useState(false);
   const handleReady = () => {
     setLoaded(true);
@@ -104,7 +110,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
   // The placeholder fills the box exactly (it has the same aspect ratio, or
   // the same crop), and is dropped once the real image is in so it can't
   // show through transparent areas.
-  if (placeholder && !isVideo && !loaded) {
+  if (load && placeholder && !isVideo && !loaded) {
     style.backgroundImage = `url("${placeholder}")`;
     style.backgroundSize = crops ? "cover" : "100% 100%";
     if (crops) style.backgroundPosition = position;
@@ -133,7 +139,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
       <m.div {...motionProps} className={`${imageClass} ${styles.soundBox}`} style={style}>
         <SoundVideo
           src={src}
-          poster={placeholder}
+          poster={load ? placeholder : undefined}
           alt={alt}
           start={start}
           inset={isLeadingMobileImage}
@@ -152,7 +158,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
         ref={videoRef}
         className={imageClass}
         src={src}
-        poster={placeholder}
+        poster={load ? placeholder : undefined}
         aria-label={alt}
         muted
         loop={!start}
@@ -171,6 +177,10 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
       className={imageClass}
       src={src}
       alt={alt}
+      // The opening images first; every image decodes off the main thread,
+      // so a large one arriving doesn't stall the rise or a swipe.
+      {...{ fetchpriority: index < 2 ? "high" : "auto" }}
+      decoding="async"
       draggable={false}
       onLoad={handleReady}
       onError={onError}
@@ -183,7 +193,7 @@ export function StripImage({ index, src: preferred, original, alt, size, focus =
 const SOUND_EVENT = "strip-sound";
 
 interface SoundVideoProps {
-  src: string;
+  src?: string;
   poster?: string;
   alt: string;
   start: number;
@@ -197,7 +207,7 @@ interface SoundVideoProps {
 function SoundVideo({ src, poster, alt, start, inset, fit, onReady, onError }: SoundVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  useLoopFrom(videoRef, start, src);
+  useLoopFrom(videoRef, start, src ?? "");
 
   useEffect(() => {
     const onOther = (event: Event) => {

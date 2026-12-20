@@ -37,7 +37,7 @@ src/
   AnimatedRoutes.tsx       routes: "/" → GridView, "/project/<slug>" → DetailView, "/about" → AboutView, "/list" → ListView; old "/project?project=<slug>" links redirect
   routes.ts                DetailView / AboutView / ListView as lazy chunks, preloaded when the browser is idle
   data/projects.ts         loads & parses all Markdown at build time (the data layer)
-  data/about.ts            parses content/about.md (bio paragraphs + links)
+  data/about.ts            parses content/about.md (bio paragraphs, education, the rich-text work entry + links)
   types/project.ts         Project / ProjectImage / Frontmatter / ImageSize types
   context/
     ProjectsContext.tsx    exposes the parsed projects to the tree

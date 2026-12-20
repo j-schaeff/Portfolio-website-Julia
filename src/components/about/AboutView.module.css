@@ -48,6 +48,7 @@
 }
 /* The site logo heads the first column, as wide as the column. */
 .logo {
+  /* The work-experience entry's gap above it (.work) matches this. */
   margin: 0 0 32px;
   color: var(--fg);
 }
@@ -149,6 +150,12 @@
 
 .column .education .paragraph + .paragraph {
   margin-top: 1em;
+}
+
+/* The work-experience entry: set apart from the education entries above it
+   by the same space as between the logo and the bio (.logo's margin). */
+.column .education .paragraph.work {
+  margin-top: 32px;
 }
 
 /* Each entry's first line ("Current", a year): the Impressum headings' style,
@@ -313,10 +320,26 @@
     padding: 0;
   }
 
-  /* A wider break after the bio column's education, before the legal text:
-     96px with the stack's 32px gap. */
+  /* The bio column fills the first screen: logo and bio at the top, the
+     education pushed down by its auto margin to sit just above the links
+     bar (about 37px tall, plus 16px of air), so the legal text starts below
+     the fold and the first screen is only about Julia. svh, so it fits with
+     the browser's toolbars showing. A wider break follows before the legal
+     text: 96px with the stack's 32px gap. */
   .column:nth-of-type(1) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 72px - 53px);
     margin-bottom: 64px;
+  }
+
+  .column:nth-of-type(1) > * {
+    flex-shrink: 0;
+  }
+
+  .education {
+    margin-top: auto;
+    padding-top: 24px;
   }
 
   /* A column left blank in the CMS shouldn't add a gap to the stack. */

@@ -6,6 +6,7 @@ import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
 import { ABOUT_SHEET_STATE } from "../../utils/motion";
 import { ABOUT_LIFT_STATE, ABOUT_LOGO_ATTR, liftLogo } from "../../hooks/usePullToAbout";
 import cellStyles from "./GridItem.module.css";
+import infoStyles from "./InfoBlock.module.css";
 import logoMask from "./logo-mask.svg";
 import styles from "./Logo.module.css";
 
@@ -109,6 +110,14 @@ export function LogoCell({ width, showMark, lift }: LogoCellProps) {
           aria-label="About"
           {...{ [ABOUT_LOGO_ATTR]: "" }}
         >
+          {/* Desktop: "About" just above the logo, set like a project's
+              title, so it's clear where the logo leads (hidden on phones,
+              which have the pull hint). Inside the link, so it opens About
+              too and moves with the logo's hover nudge; the link's
+              aria-label already says it. */}
+          <span className={`${infoStyles.title} ${styles.cellLabel}`} aria-hidden="true">
+            About
+          </span>
           {/* The loading screen's lighter lettering, as on the About page. */}
           <OverlayMark />
         </Link>

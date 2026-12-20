@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { animate, m, useIsPresent } from "framer-motion";
 import { about } from "../../data/about";
+import { renderRuns } from "../../utils/richText";
 import { OverlayMark } from "../grid/Logo";
 import { markIntroPlayed } from "../../utils/intro";
 import { usePageMeta } from "../../hooks/usePageMeta";
@@ -178,7 +179,7 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
             </div>
           )}
 
-          {column === 0 && about.education.length > 0 && (
+          {column === 0 && (about.education.length > 0 || about.work) && (
             <div className={`${styles.text} ${styles.education}`}>
               {about.education.map((entry, i) => {
                 // The first line ("Current", a year) is set like a heading
@@ -191,6 +192,15 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
                   </p>
                 );
               })}
+              {/* Work experience: set like an education entry, its heading
+                  joined to the text with an em dash, a little apart from the
+                  education above it. */}
+              {about.work && (
+                <p className={`${styles.paragraph} ${styles.work}`}>
+                  <span className={styles.entryLabel}>{about.work.heading}</span>
+                  —{renderRuns(about.work.text, about.work.links)}
+                </p>
+              )}
             </div>
           )}
         </m.div>

@@ -67,6 +67,19 @@ export function ProjectPager({
   const pagerRef = useRef<HTMLDivElement>(null);
   const isLandscapePhone = useIsLandscapePhone();
   const active = projects[activeIndex] ?? projects[0];
+  // Projects whose media may load: the one in view and its neighbours (one
+  // swipe away, wrapping), plus any loaded before, which stay loaded. Every
+  // project is mounted for the swipes, but fetching all of them at once
+  // would make the one in view wait behind the rest.
+  const [warm, setWarm] = useState<ReadonlySet<string>>(() => new Set());
+  const n = projects.length;
+  const nearSlugs = n
+    ? [activeIndex - 1, activeIndex, activeIndex + 1].map((i) => projects[((i % n) + n) % n].slug)
+    : [];
+  if (nearSlugs.some((slug) => !warm.has(slug))) {
+    // Updated during render, so the first render already loads them.
+    setWarm(new Set([...warm, ...nearSlugs]));
+  }
   // Only the images on screen when the page opens rise in.
   const [intro, setIntro] = useState(true);
   useEffect(() => setIntro(false), []);
@@ -435,6 +448,7 @@ export function ProjectPager({
                       rise={rise}
                       focused={focused}
                       onTap={copy || isLandscapePhone ? undefined : () => toggleFocus(project.slug, i)}
+                      load={warm.has(project.slug) || nearSlugs.includes(project.slug)}
                     />
                   ))}
                 </div>

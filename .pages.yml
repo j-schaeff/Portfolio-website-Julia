@@ -102,6 +102,18 @@ content:
         label: Education (under the bio)
         type: text
         description: Shown below the bio in column 1, in the Impressum's smaller size. Separate entries with an empty line. Each entry's first line (e.g. "Current" or a year) is set as a small heading and joined to the next line with an em dash.
+      - name: workHeading
+        label: Work experience heading
+        type: string
+        description: The small heading of the work-experience entry, shown after the education entries (e.g. "Then & now").
+      - name: work
+        label: Work experience
+        type: rich-text
+        description: Follows its heading with an em dash, like the education entries. Select text and use the link button to add a link. Other formatting (bold, lists, headings) is shown as plain text.
+        options:
+          format: markdown
+          media: false
+          switcher: false
       - name: column2
         label: Column 2 (Impressum & AGB, shown right of centre)
         type: text

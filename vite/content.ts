@@ -383,13 +383,21 @@ export function contentPlugin(options: { site: string }): Plugin {
       const firstPreview = projects.find((p) => p.preview)?.preview;
       const siteImage = firstPreview ? previewUrl(outDir, base, firstPreview) : "";
 
-      // Only the bio and education go into the crawlable copy. The legal
+      // Only the bio, education and work experience go into the crawlable copy. The legal
       // columns (Impressum, AGB) still show on the About page, but they're
       // boilerplate, not something search engines or text classifiers should
       // read as the site's voice.
       const aboutText = ["bio", "education"]
         .map((k) => String(content.about[k] ?? "").trim())
         .filter(Boolean);
+      // The work entry is CMS rich text: its Markdown links as their labels.
+      const work = String(content.about.work ?? "")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const workHeading = String(content.about.workHeading ?? "").trim();
+      if (work && workHeading) aboutText.push(`${workHeading}\n${work}`);
       const aboutHtml = aboutText
         .flatMap((t) => t.split(/\n\s*\n/))
         .map((p) => `<p>${escapeHtml(p.replace(/^[#>]+\s*/gm, "").trim())}</p>`)
