@@ -109,8 +109,8 @@
   }
 }
 
-/* The logo's "About" label (desktop): a project title's style, sitting
-   above the logo out of the flow, so the logo keeps its place in the row. */
+/* The logo's "About" label (desktop): a project title's style, sitting above
+   the logo out of the flow, so the logo keeps its place in the row. */
 .cellLabel {
   position: absolute;
   left: 5px;
@@ -118,6 +118,8 @@
   white-space: nowrap;
 }
 
+/* Phones, portrait or sideways: no label; the pull hint ("About ↑") shows
+   where the logo leads. */
 @media (max-width: 560px), (orientation: landscape) and (max-height: 500px) {
   .cellLabel {
     display: none;

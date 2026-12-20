@@ -91,6 +91,21 @@
     transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* The logo row never straddles the fold (useLogoFold picks the state). The
+     first screen is 100svh, the height with the browser's toolbars showing.
+     fit: the rows and the logo share the first screen; the gap above the
+     logo may shrink to 24px (MIN_GAP in the hook) so a near miss still fits. */
+  .grid[data-logo="fit"] {
+    min-height: 100svh;
+    padding-bottom: calc(var(--logo-row-h) + 8px + 24px);
+  }
+
+  /* below: they don't, so the page grows until the logo starts at the fold
+     (or lower) and only comes up as you scroll. */
+  .grid[data-logo="below"] {
+    min-height: calc(100svh + var(--logo-row-h) + 8px);
+  }
+
   .grid[data-pull] {
     transition: none;
   }

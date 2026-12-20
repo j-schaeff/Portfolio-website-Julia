@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { LOGO_PAD_LEFT, LOGO_WIDTH } from "../../hooks/useJustifiedRows";
 import { ABOUT_SHEET_STATE } from "../../utils/motion";
 import { ABOUT_LIFT_STATE, ABOUT_LOGO_ATTR, liftLogo } from "../../hooks/usePullToAbout";
+import { LOGO_CELL_ATTR } from "../../hooks/useLogoFold";
 import cellStyles from "./GridItem.module.css";
 import infoStyles from "./InfoBlock.module.css";
 import logoMask from "./logo-mask.svg";
@@ -98,7 +99,7 @@ export function LogoCell({ width, showMark, lift }: LogoCellProps) {
   } as CSSProperties;
 
   return (
-    <div className={`${cellStyles.cell} ${styles.cell}`} style={style}>
+    <div className={`${cellStyles.cell} ${styles.cell}`} style={style} {...{ [LOGO_CELL_ATTR]: "" }}>
       {showMark ? (
         // Opens About as a side sheet from the left (see AboutView); on
         // phones the logo itself glides up into About's heading.

@@ -77,6 +77,28 @@ test.describe("phone", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("the index logo is never cut off by the bottom of the first screen", async ({ page }) => {
+    // Phone rows are one fixed height, so at some screen heights the page
+    // ends just past the fold. The logo must then be wholly on the first
+    // screen or wholly below it (useLogoFold), at any phone size.
+    await page.goto("/");
+    const logo = page.getByRole("link", { name: "About" }).first();
+    await logo.waitFor();
+    const cut: string[] = [];
+    for (const width of [360, 393, 430, 540]) {
+      for (let height = 480; height <= 1000; height += 20) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(80);
+        const box = await logo.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, screen: window.innerHeight };
+        });
+        if (box.top < box.screen - 1 && box.bottom > box.screen + 1) cut.push(`${width}×${height}`);
+      }
+    }
+    expect(cut, "screen sizes where the logo straddles the fold").toEqual([]);
+  });
+
   test("pulling down at the top of About goes back to the index", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByText("Then & now", { exact: true })).toBeVisible();

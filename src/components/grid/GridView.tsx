@@ -6,6 +6,7 @@ import { SITE_DESCRIPTION, usePageMeta } from "../../hooks/usePageMeta";
 import { introPending, markIntroPlayed } from "../../utils/intro";
 import { useRowReveal } from "../../hooks/useRowReveal";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useLogoFold } from "../../hooks/useLogoFold";
 import {
   ABOUT_LIFT_STATE,
   ABOUT_LOGO_ATTR,
@@ -32,6 +33,8 @@ export function GridView() {
   // Only once the intro is over and the logo is in place.
   const isMobile = useIsMobile();
   usePullToAbout(gridRef, isMobile && logo === "gone");
+  // Phones: the logo row is either wholly on the first screen or below it.
+  useLogoFold(gridRef, isMobile);
   // Each project's first grid cell, counted across the whole grid, so the
   // first screen's media is fetched first (GridItem's gridPriority()).
   const firstIndexes = useMemo(() => {
