@@ -44,7 +44,8 @@
   }
 
   /* Project pages: hidden (outright, no fade) until the strip is slid until
-     its full-screen first image is entirely out of view; see ProjectPager. */
+     its full-screen first image is entirely out of view, or a tap opens the
+     focused view; see ProjectPager. */
   :global(:root[data-hide-theme-switch]) .right {
     display: none;
   }

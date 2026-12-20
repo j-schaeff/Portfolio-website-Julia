@@ -322,8 +322,11 @@ export function ProjectPager({
   // showing for it to change. CornerNav hides it while <html> has
   // data-hide-theme-switch, which this keeps up to date. A layout effect, so
   // it's hidden before the first paint.
+  // In the focused view the images no longer fill the screen and the caption
+  // shows, so the switch shows there too, from the tap on.
   // A sideways phone's first image doesn't fill the screen, so there the
   // switch always shows, as on desktop.
+  const scheduleThemeCheckRef = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     const pager = pagerRef.current;
     if (!pager || isLandscapePhone) return;
@@ -337,7 +340,9 @@ export function ProjectPager({
       ).find((el) => Math.abs(el.offsetTop - pager.scrollTop) < 2);
       const firstImage = page?.querySelector<HTMLElement>(`.${styles.group} > *`);
       let show = false;
-      if (page && firstImage) {
+      if (page?.classList.contains(styles.focused)) {
+        show = true;
+      } else if (page && firstImage) {
         const r = firstImage.getBoundingClientRect();
         show = r.right <= 0;
       }
@@ -347,6 +352,7 @@ export function ProjectPager({
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(check);
     };
+    scheduleThemeCheckRef.current = schedule;
     root.dataset.hideThemeSwitch = "";
     schedule();
     // Capture: the strips scroll inside the pager. Opening or closing the
@@ -360,9 +366,14 @@ export function ProjectPager({
       pager.removeEventListener("scroll", schedule, true);
       pager.removeEventListener("transitionend", schedule, true);
       window.removeEventListener("resize", schedule);
+      scheduleThemeCheckRef.current = () => {};
       delete root.dataset.hideThemeSwitch;
     };
   }, [isLandscapePhone]);
+  // Opening or closing the focused view re-checks once its class is in place.
+  useLayoutEffect(() => {
+    scheduleThemeCheckRef.current();
+  }, [focus]);
 
   if (!active) return null;
 
