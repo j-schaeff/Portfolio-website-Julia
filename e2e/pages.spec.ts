@@ -19,7 +19,9 @@ test("About lists the work experience after the education", async ({ page, isMob
   await expect(work).toBeVisible();
   if (isMobile) {
     // The first screen is the bio and experience; the Impressum starts below it.
-    const impressum = page.getByRole("heading", { name: "Impressum" });
+    // Found by its place (the German legal column), not its wording, which
+    // is edited in the CMS ("Impressum", now "Imprint & Privacy Policy").
+    const impressum = page.locator('[lang="de"] h2').first();
     const top = (await impressum.boundingBox())!.y;
     expect(top).toBeGreaterThan(page.viewportSize()!.height);
   }
