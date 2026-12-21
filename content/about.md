@@ -32,7 +32,7 @@ column2: >-
   unless otherwise stated, and is protected under the Austrian Copyright Act
   (UrhG). Any use of my works need to be cleared by me and requires my prior
   permission of doing so. Don't be shy! I'll be excited if you are interested in
-  my work :)
+  my work.
 
 
   # Privacy Policy
