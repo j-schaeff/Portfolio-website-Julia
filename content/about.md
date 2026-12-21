@@ -1,8 +1,8 @@
 ---
 bio: |-
-  Art direction, graphic & web design and experiences.
+  Art direction, graphic & web design and experiences
 
-  Anything at the intersection of food and design.
+  Anything at the intersection of food and design
 education: |-
   Current
   Design and Narrative Media, die Angewandte
