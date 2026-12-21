@@ -11,8 +11,8 @@ education: |-
   BFA in Communication Design, Northeastern University
 workHeading: Then & now
 work: Hej Studio, Friendship.is, Trinsik, Büro X, more
-column2: >-
-  # Impressum
+column2: >
+  # Imprint
 
 
   Informationen gemäß § 5 ECG, § 14 UGB und Offenlegung gemäß § 25 MedienG
@@ -35,16 +35,13 @@ column2: >-
   my work :)
 
 
-  # Datenschutz
+  # Privacy Policy
 
 
-  This website counts visits with GoatCounter (goatcounter.com). It sets no
-  cookies and does not store your IP address: it records only the page visited,
-  the site you came from, your browser, screen size and country.
-
-
-  Your choice of light or dark mode is saved only in your own browser and is
-  never sent anywhere.
+  2. I don't collect any cookies with this site and don't store your IP address.
+  But I do track visits and record the pages you visited, which site you came
+  from, your browser, screen size and which country you're in. Your preference
+  of light or dark mode isn't forwarded to me and is saved in your browser. 
 links:
   - label: E–Mail
     url: hi@juliaschaeffler.com
