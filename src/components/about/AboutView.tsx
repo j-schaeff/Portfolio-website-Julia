@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { animate, m, useIsPresent } from "framer-motion";
 import { about } from "../../data/about";
@@ -185,7 +185,18 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
                 // a paragraph indented on every line.
                 paragraph.startsWith("# ") ? (
                   <h2 key={i} className={styles.heading}>
-                    {paragraph.slice(2)}
+                    {/* A heading joining two titles with "&" ("Imprint &
+                        Privacy Policy") breaks the line after the "&", so
+                        each title starts its own line. */}
+                    {paragraph
+                      .slice(2)
+                      .split(/(?<=&)\s+/)
+                      .map((part, j) => (
+                        <Fragment key={j}>
+                          {j > 0 && <br />}
+                          {part}
+                        </Fragment>
+                      ))}
                   </h2>
                 ) : paragraph.startsWith("> ") ? (
                   <p key={i} className={`${styles.paragraph} ${styles.block}`}>
