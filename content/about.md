@@ -11,7 +11,7 @@ education: |-
   BFA in Communication Design, Northeastern University
 workHeading: Then & now
 work: Hej Studio, Friendship.is, Trinsik, Büro X, more
-column2: >
+column2: >-
   # Imprint
 
 
