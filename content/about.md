@@ -7,7 +7,7 @@ education: |-
   Current
   Design and Narrative Media, die Angewandte
 
-  2023
+  2022
   BFA in Communication Design, Northeastern University
 workHeading: Then & now
 work: Hej Studio, Friendship.is, Trinsik, Büro X, and more
