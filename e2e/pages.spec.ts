@@ -117,6 +117,10 @@ test.describe("phone", () => {
     const grid = page.locator("main[data-pull]");
     await expect(grid).toHaveAttribute("data-pull", "tease");
     await expect(page.getByRole("link", { name: "About ↑" })).toBeVisible();
+    // Scrolling away doesn't cut it short.
+    await page.evaluate(() => window.scrollBy(0, -200));
+    await page.waitForTimeout(200);
+    await expect(grid).toHaveAttribute("data-pull", "tease");
     await expect(grid).toHaveCount(0, { timeout: 5000 });
     // Not again in the same page load.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -124,6 +128,25 @@ test.describe("phone", () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(1500);
     await expect(grid).toHaveCount(0);
+  });
+
+  test("the logo is back where it was once the About hint has played", async ({ page }) => {
+    // With motion: the hint lifts the page. If that made the page count as
+    // shorter, the browser would pull the scroll up to match and the logo
+    // would end cut off by the bottom of the screen.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    // Short enough that the logo sits below the first screen (scrolled to).
+    await page.setViewportSize({ width: 412, height: 700 });
+    await page.goto("/");
+    const logo = page.getByRole("link", { name: "About" }).first();
+    await logo.waitFor({ timeout: 15000 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const before = (await logo.boundingBox())!.y;
+    const grid = page.locator("main[data-pull]");
+    await expect(grid).toHaveAttribute("data-pull", "tease");
+    await expect(grid).toHaveCount(0, { timeout: 5000 });
+    await page.waitForTimeout(100);
+    expect((await logo.boundingBox())!.y).toBeCloseTo(before, 0);
   });
 
   test("the index logo is never cut off by the bottom of the first screen", async ({ page }) => {

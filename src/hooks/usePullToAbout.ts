@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { animate } from "framer-motion";
 import { aboutTeasePending, markAboutTeaseSeen } from "../utils/intro";
 import {
-  TEASE_DELAY,
   TEASE_HOLD,
   TEASE_LIFT,
   TEASE_RISE,
@@ -63,12 +62,12 @@ const atBottom = () => {
 // The browser's own bounce is cancelled while pulling so the page doesn't
 // rubber-band twice.
 //
-// It also teaches the gesture: the first time the logo is wholly on screen
-// (and stays put for TEASE_DELAY), the page plays a short pull by itself, the
+// It also teaches the gesture: as soon as the bottom of the logo scrolls into
+// view (the logo wholly on screen), the page plays a short pull by itself, the
 // logo lifting TEASE_LIFT px and "About ↑" fading in under it, then settling
-// back (data-pull="tease"). Once per page load; a touch or scroll stops it at
-// once, so a real pull starts from rest. With reduced motion the hint only
-// fades in and out.
+// back (data-pull="tease"). Once per page load. Scrolling and touches don't
+// interrupt it; only a real pull takes over from it. With reduced motion the
+// hint only fades in and out.
 export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: boolean) {
   const navigate = useNavigate();
 
@@ -106,8 +105,6 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
       };
       let controls: { stop(): void } | null = null;
       let hold = 0;
-      // data-pull goes first, so if a touch cut the teaser short, the CSS
-      // transition is back and eases the page down rather than snapping.
       const end = () => {
         teasing = false;
         stopTease = () => {};
@@ -130,32 +127,22 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
       });
     };
 
-    // Waits for the logo to be wholly on screen for TEASE_DELAY.
-    let teaseTimer = 0;
+    // Starts the moment the logo's bottom edge is on screen.
     const logoCell = grid.querySelector(`[${LOGO_CELL_ATTR}]`);
     const observer =
       logoCell && aboutTeasePending()
         ? new IntersectionObserver(
             ([entry]) => {
-              clearTimeout(teaseTimer);
               if (!entry.isIntersecting || entry.intersectionRatio < 0.99) return;
-              teaseTimer = window.setTimeout(() => {
-                observer?.disconnect();
-                if (aboutTeasePending() && !grid.dataset.pull) tease();
-              }, TEASE_DELAY * 1000);
+              observer?.disconnect();
+              if (aboutTeasePending() && !grid.dataset.pull) tease();
             },
             { threshold: [0, 0.99] },
           )
         : null;
     if (logoCell) observer?.observe(logoCell);
 
-    // Any touch or scroll ends the teaser straight away.
-    const onScroll = () => {
-      if (teasing) stopTease();
-    };
-
     const onTouchStart = (event: TouchEvent) => {
-      if (teasing) stopTease();
       startY = event.touches.length === 1 && atBottom() ? event.touches[0].clientY : null;
     };
 
@@ -177,8 +164,10 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
         return;
       }
       if (event.cancelable) event.preventDefault();
-      // Found the gesture on their own: no need to show it.
+      // Found the gesture on their own: no need to show it, and a teaser
+      // still playing hands over to the finger.
       markAboutTeaseSeen();
+      if (teasing) stopTease();
       set(Math.min(dy * DAMPING, PULL_MAX), true);
     };
 
@@ -199,12 +188,9 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer?.disconnect();
-      clearTimeout(teaseTimer);
       stopTease();
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);

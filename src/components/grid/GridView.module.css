@@ -113,18 +113,27 @@
   /* The hint the pull uncovers. It sits at the bottom of the screen and is
      shifted back down by the grid's lift, so it stays put while the logo
      rises off it. Fades in with the pull, fully there once letting go would
-     open About; until then it can't be tapped. */
+     open About; until then it can't be tapped. Set like a project's type on
+     the phone index (InfoBlock.module.css), and low enough to leave a clear
+     gap under the lifted logo (logo at 8px + the lift; the hint is ~9px tall).
+     Its box reaches the grid's bottom edge (the 12px is padding, not an
+     offset): while the grid is lifted, the hint is what keeps the page its
+     full height. Otherwise the page counts as shorter, the browser pulls the
+     scroll position up to match, and once the grid settles back the logo
+     ends up cut off by the bottom of the screen. */
   .pullHint {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 24px;
+    bottom: 0;
+    padding-bottom: 12px;
     text-align: center;
     font-family: var(--font-sans);
     font-feature-settings: "ss02";
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
     text-transform: uppercase;
     color: var(--fg);
     translate: 0 var(--pull, 0px);

@@ -80,12 +80,12 @@ export const NUDGE_TRANSITION = {
   ease: [[...EASE], [0.45, 0, 0.55, 1]] as [number, number, number, number][],
 };
 
-// Mobile index: the first time the logo is wholly on screen (and stays there
-// for TEASE_DELAY), the page plays a short pull to About by itself: the logo
-// lifts TEASE_LIFT px and "About ↑" fades in under it, holds, then both settle
-// back (usePullToAbout). Once per page load.
-export const TEASE_DELAY = 0.5;
-export const TEASE_LIFT = 32;
+// Mobile index: once the bottom of the logo scrolls into view, the page plays
+// a short pull to About by itself: the logo lifts TEASE_LIFT px and "About ↑"
+// fades in under it, holds, then both settle back (usePullToAbout). Once per
+// page load.
+// About 27px of space between the logo and the hint at the top of the lift.
+export const TEASE_LIFT = 40;
 export const TEASE_RISE = { duration: 0.5, ease: EASE } as const;
 export const TEASE_HOLD = 1;
 export const TEASE_SETTLE = { duration: 0.6, ease: [0.45, 0, 0.55, 1] } as const;
