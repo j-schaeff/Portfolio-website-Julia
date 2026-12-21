@@ -12,7 +12,7 @@ education: |-
 workHeading: Then & now
 work: Hej Studio, Friendship.is, Trinsik, Büro X, more
 column2: >-
-  # Imprint
+  # Imprint & Privacy Policy
 
 
   Informationen gemäß § 5 ECG, § 14 UGB und Offenlegung gemäß § 25 MedienG
@@ -33,9 +33,6 @@ column2: >-
   (UrhG). Any use of my works need to be cleared by me and requires my prior
   permission of doing so. Don't be shy! I'll be excited if you are interested in
   my work.
-
-
-  # Privacy Policy
 
 
   2. I don't collect any cookies with this site and don't store your IP address.
