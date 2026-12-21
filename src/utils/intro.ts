@@ -33,3 +33,14 @@ export const listIntroPending = () => !listIntroPlayed;
 export const markListIntroPlayed = () => {
   listIntroPlayed = true;
 };
+
+// Mobile index: the pull-to-About teaser plays once per page load, and not at
+// all once the visitor has pulled or opened About themselves (usePullToAbout).
+// Same pattern as above.
+let aboutTeaseSeen = false;
+
+export const aboutTeasePending = () => !aboutTeaseSeen;
+
+export const markAboutTeaseSeen = () => {
+  aboutTeaseSeen = true;
+};

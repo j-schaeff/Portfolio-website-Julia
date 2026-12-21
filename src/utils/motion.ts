@@ -80,6 +80,16 @@ export const NUDGE_TRANSITION = {
   ease: [[...EASE], [0.45, 0, 0.55, 1]] as [number, number, number, number][],
 };
 
+// Mobile index: the first time the logo is wholly on screen (and stays there
+// for TEASE_DELAY), the page plays a short pull to About by itself: the logo
+// lifts TEASE_LIFT px and "About ↑" fades in under it, holds, then both settle
+// back (usePullToAbout). Once per page load.
+export const TEASE_DELAY = 0.5;
+export const TEASE_LIFT = 32;
+export const TEASE_RISE = { duration: 0.5, ease: EASE } as const;
+export const TEASE_HOLD = 1;
+export const TEASE_SETTLE = { duration: 0.6, ease: [0.45, 0, 0.55, 1] } as const;
+
 // List view entrance, bottom to top after a short beat so it starts as the
 // page fade settles: each title fades in and rises a little, then its year and
 // type slide out from beside the title to the row's edges, where they rest.

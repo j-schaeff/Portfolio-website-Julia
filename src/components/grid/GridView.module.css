@@ -143,6 +143,13 @@
     opacity: 1;
     pointer-events: auto;
   }
+
+  /* The teaser (usePullToAbout): the hint fades fully in, on a shorter lift
+     than a pull would need, and can be tapped while it shows. */
+  .grid[data-pull="tease"] .pullHint {
+    opacity: var(--pull-p, 0);
+    pointer-events: auto;
+  }
 }
 
 /* Sideways phone: the full-width lettering would outgrow the short screen,

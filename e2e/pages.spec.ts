@@ -111,6 +111,21 @@ test.describe("phone", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("reaching the logo plays the About hint once by itself", async ({ page }) => {
+    // usePullToAbout's teaser: "About ↑" shows under the logo, then goes.
+    await atBottom(page);
+    const grid = page.locator("main[data-pull]");
+    await expect(grid).toHaveAttribute("data-pull", "tease");
+    await expect(page.getByRole("link", { name: "About ↑" })).toBeVisible();
+    await expect(grid).toHaveCount(0, { timeout: 5000 });
+    // Not again in the same page load.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(1500);
+    await expect(grid).toHaveCount(0);
+  });
+
   test("the index logo is never cut off by the bottom of the first screen", async ({ page }) => {
     // Phone rows are one fixed height, so at some screen heights the page
     // ends just past the fold. The logo must then be wholly on the first

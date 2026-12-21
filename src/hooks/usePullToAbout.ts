@@ -1,5 +1,15 @@
 import { useEffect, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
+import { animate } from "framer-motion";
+import { aboutTeasePending, markAboutTeaseSeen } from "../utils/intro";
+import {
+  TEASE_DELAY,
+  TEASE_HOLD,
+  TEASE_LIFT,
+  TEASE_RISE,
+  TEASE_SETTLE,
+} from "../utils/motion";
+import { LOGO_CELL_ATTR } from "./useLogoFold";
 
 // Router state that tells AboutView it was opened from the mobile index (the
 // pull, the "About ↑" hint or a tap on the logo): the index's logo glides up
@@ -18,6 +28,7 @@ let logoOrigin: DOMRect | null = null;
 // Records the index logo's position and hides it: AboutView's own logo takes
 // its place from the same spot, so there is only ever one on screen.
 export function liftLogo(mark: Element | null | undefined) {
+  markAboutTeaseSeen();
   if (!(mark instanceof HTMLElement)) return;
   logoOrigin = mark.getBoundingClientRect();
   mark.style.visibility = "hidden";
@@ -51,6 +62,13 @@ const atBottom = () => {
 // "active" while the finger is down and "armed" once past the threshold.
 // The browser's own bounce is cancelled while pulling so the page doesn't
 // rubber-band twice.
+//
+// It also teaches the gesture: the first time the logo is wholly on screen
+// (and stays put for TEASE_DELAY), the page plays a short pull by itself, the
+// logo lifting TEASE_LIFT px and "About ↑" fading in under it, then settling
+// back (data-pull="tease"). Once per page load; a touch or scroll stops it at
+// once, so a real pull starts from rest. With reduced motion the hint only
+// fades in and out.
 export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: boolean) {
   const navigate = useNavigate();
 
@@ -60,6 +78,8 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
 
     let startY: number | null = null;
     let pull = 0;
+    let teasing = false;
+    let stopTease = () => {};
 
     const set = (value: number, active: boolean) => {
       pull = value;
@@ -72,7 +92,70 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
       else delete grid.dataset.pull;
     };
 
+    // The teaser: lift and hint progress (0–1) driven together, written
+    // straight to the CSS variables, with data-pull="tease" so the CSS
+    // transitions stay out of the way and the hint can be tapped.
+    const tease = () => {
+      teasing = true;
+      markAboutTeaseSeen();
+      grid.dataset.pull = "tease";
+      const lift = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : TEASE_LIFT;
+      const write = (p: number) => {
+        grid.style.setProperty("--pull", `${p * lift}px`);
+        grid.style.setProperty("--pull-p", `${p}`);
+      };
+      let controls: { stop(): void } | null = null;
+      let hold = 0;
+      // data-pull goes first, so if a touch cut the teaser short, the CSS
+      // transition is back and eases the page down rather than snapping.
+      const end = () => {
+        teasing = false;
+        stopTease = () => {};
+        if (grid.dataset.pull === "tease") delete grid.dataset.pull;
+        write(0);
+      };
+      stopTease = () => {
+        controls?.stop();
+        clearTimeout(hold);
+        end();
+      };
+      controls = animate(0, 1, {
+        ...TEASE_RISE,
+        onUpdate: write,
+        onComplete: () => {
+          hold = window.setTimeout(() => {
+            controls = animate(1, 0, { ...TEASE_SETTLE, onUpdate: write, onComplete: end });
+          }, TEASE_HOLD * 1000);
+        },
+      });
+    };
+
+    // Waits for the logo to be wholly on screen for TEASE_DELAY.
+    let teaseTimer = 0;
+    const logoCell = grid.querySelector(`[${LOGO_CELL_ATTR}]`);
+    const observer =
+      logoCell && aboutTeasePending()
+        ? new IntersectionObserver(
+            ([entry]) => {
+              clearTimeout(teaseTimer);
+              if (!entry.isIntersecting || entry.intersectionRatio < 0.99) return;
+              teaseTimer = window.setTimeout(() => {
+                observer?.disconnect();
+                if (aboutTeasePending() && !grid.dataset.pull) tease();
+              }, TEASE_DELAY * 1000);
+            },
+            { threshold: [0, 0.99] },
+          )
+        : null;
+    if (logoCell) observer?.observe(logoCell);
+
+    // Any touch or scroll ends the teaser straight away.
+    const onScroll = () => {
+      if (teasing) stopTease();
+    };
+
     const onTouchStart = (event: TouchEvent) => {
+      if (teasing) stopTease();
       startY = event.touches.length === 1 && atBottom() ? event.touches[0].clientY : null;
     };
 
@@ -94,6 +177,8 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
         return;
       }
       if (event.cancelable) event.preventDefault();
+      // Found the gesture on their own: no need to show it.
+      markAboutTeaseSeen();
       set(Math.min(dy * DAMPING, PULL_MAX), true);
     };
 
@@ -114,7 +199,12 @@ export function usePullToAbout(gridRef: RefObject<HTMLElement | null>, enabled: 
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      observer?.disconnect();
+      clearTimeout(teaseTimer);
+      stopTease();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
