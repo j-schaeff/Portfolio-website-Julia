@@ -61,7 +61,10 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (meta && indexMeta.description !== undefined) meta.content = indexMeta.description;
   }, [indexMeta, isPresent]);
+  // Always back to the index, the site's home, wherever About was opened
+  // from (the index's logo, or a project's or the list's Contact link).
   const close = () => navigate("/", { replace: true });
+  const { state } = useLocation();
   // The index stays mounted under the sheet, so it mustn't scroll while
   // covered; unlocked as soon as the sheet starts sliding away.
   useBodyScrollLock(sheet && isPresent);
@@ -73,7 +76,6 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
   // page fades in around it. Without a recorded position (or with reduced
   // motion) the page just fades in over the index. Read once, so the
   // entrance doesn't change mid-animation.
-  const { state } = useLocation();
   const enter = (state as { enter?: string } | null)?.enter;
   const [origin] = useState(() =>
     enter === ABOUT_LIFT_STATE.enter &&
@@ -121,6 +123,9 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
       // The sheet is promoted to its own layer up front, so the slide doesn't
       // stutter while the browser sets that up on the first frames.
       style={sheet ? { willChange: "transform" } : undefined}
+      // Marks the sheet, so the project page underneath ignores scrolls and
+      // swipes made on it (DetailView).
+      data-about-sheet={sheet || undefined}
       // Opaque and fixed like the detail page, so it crossfades (or slides)
       // over the grid.
       // The lift needs no entrance of its own: the CSS fades the page in

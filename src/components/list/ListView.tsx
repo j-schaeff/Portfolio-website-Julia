@@ -19,6 +19,7 @@ import {
   LIST_ROW_STAGGER_CAP,
   LIST_ROW_TRANSITION,
 } from "../../utils/motion";
+import { ContactLink } from "../ContactLink";
 import styles from "./ListView.module.css";
 
 // Every project as one line, in the same order and type styles as the index.
@@ -119,6 +120,9 @@ export function ListView() {
           </li>
         ))}
       </ul>
+
+      {/* Bottom-right: opens About over the list. */}
+      <ContactLink />
     </m.div>
   );
 }

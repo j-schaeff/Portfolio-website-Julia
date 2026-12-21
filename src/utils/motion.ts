@@ -41,6 +41,19 @@ export const EASY_EASE = [0.33, 0, 0.67, 1] as const;
 export const SHEET_EASE = [0.66, 0, 0.34, 1] as const;
 export const SHEET_TRANSITION = { duration: 1.4, ease: SHEET_EASE } as const;
 export const ABOUT_SHEET_STATE = { enter: "sheet" } as const;
+// The Contact link (ContactLink) opens About the same way from the project and
+// list pages, adding `from`: the page About was opened over. As a sheet, that
+// page stays mounted underneath (AnimatedRoutes) instead of the index, and
+// About's back button returns to it. Without one (the index's own links) it's
+// the index.
+export interface AboutState {
+  enter?: string;
+  from?: string;
+}
+export function aboutOrigin(state: unknown): string {
+  const from = (state as AboutState | null)?.from;
+  return typeof from === "string" && from.startsWith("/") && from !== "/about" ? from : "/";
+}
 // While the sheet slides, its columns ease in one after the other, name
 // column first, then the Impressum: each fades in while sliding the last
 // SHEET_COLUMN_SHIFT px from the left, with the same easy ease.

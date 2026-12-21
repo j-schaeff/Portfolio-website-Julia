@@ -5,7 +5,7 @@ import { GridView } from "./components/grid/GridView";
 import { NotFoundView } from "./components/NotFoundView";
 import { AboutView, DetailView, ListView, preloadRoutes } from "./routes";
 import { useProjects } from "./hooks/useProjects";
-import { ABOUT_SHEET_STATE } from "./utils/motion";
+import { ABOUT_SHEET_STATE, aboutOrigin, type AboutState } from "./utils/motion";
 
 // Old links were /project?project=<slug>; send them to /project/<slug>.
 function LegacyProject() {
@@ -33,15 +33,18 @@ export function AnimatedRoutes() {
   // About opened from the index's logo is a full-screen sheet that slides
   // over the index, which stays mounted underneath, so it shows beside the
   // sheet while it slides in and out: the pages below go on showing "/"
-  // while About plays as a layer of its own. Not on the page load's first
-  // location (a reload keeps the history state), where there is no index to
-  // show yet: there About is a whole page.
+  // while About plays as a layer of its own. Opened from a project or the
+  // list (ContactLink), the same, with that page underneath instead. Not on
+  // the page load's first location (a reload keeps the history state), where
+  // there is no page to show under it yet: there About is a whole page.
   const [firstKey] = useState(location.key);
   const sheetOpen =
     location.pathname === "/about" &&
-    (location.state as { enter?: string } | null)?.enter === ABOUT_SHEET_STATE.enter &&
+    (location.state as AboutState | null)?.enter === ABOUT_SHEET_STATE.enter &&
     location.key !== firstKey;
-  const pageLocation = sheetOpen ? { ...location, pathname: "/" } : location;
+  const pageLocation = sheetOpen
+    ? { ...location, pathname: aboutOrigin(location.state) }
+    : location;
   // Every project shares one key, so switching projects keeps the same
   // DetailView (its rise plays once, the pager keeps its place) while moving
   // between pages still crossfades.

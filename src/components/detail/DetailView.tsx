@@ -11,8 +11,14 @@ import { ScrollStrip } from "./ScrollStrip";
 import { ProjectPager } from "./ProjectPager";
 import { DetailMeta, metaHeight } from "./DetailMeta";
 import { ProjectHint } from "./ProjectHint";
+import { ContactLink } from "../ContactLink";
 import { prefetchProject } from "../../utils/prefetch";
 import styles from "./DetailView.module.css";
+
+// Whether an event happened on the About sheet, which can cover this page
+// while it stays mounted (AnimatedRoutes).
+const onAboutSheet = (event: Event) =>
+  event.target instanceof Element && event.target.closest("[data-about-sheet]") !== null;
 
 export function DetailView() {
   const { slug } = useParams();
@@ -59,6 +65,9 @@ export function DetailView() {
     if (isMobile) return;
 
     const onWheel = (event: WheelEvent) => {
+      // Scrolling the About sheet opened over this page (ContactLink) moves
+      // the sheet's own columns, never the project underneath.
+      if (onAboutSheet(event)) return;
       const deltaY = event.deltaY;
       const now = Date.now();
 
@@ -129,7 +138,9 @@ export function DetailView() {
     const onTouchStart = (event: TouchEvent) => {
       const target = event.target as Element | null;
       start =
-        event.touches.length === 1 && !target?.closest("[data-meta-scroll]")
+        event.touches.length === 1 &&
+        !target?.closest("[data-meta-scroll]") &&
+        !onAboutSheet(event)
           ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
           : null;
     };
@@ -229,6 +240,9 @@ export function DetailView() {
           onSelect={handleProjectSelect}
         />
       )}
+
+      {/* Bottom-right: opens About over the project (not on phones). */}
+      <ContactLink />
     </m.div>
   );
 }

@@ -1,0 +1,19 @@
+/* Bottom-right corner, on the 14px side margin and the 18px bottom offset of
+   the detail metadata and About's links; set like the corner controls. */
+.contact {
+  position: fixed;
+  right: 14px;
+  bottom: 18px;
+  z-index: 10;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02";
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--fg);
+  text-decoration: none;
+}
+

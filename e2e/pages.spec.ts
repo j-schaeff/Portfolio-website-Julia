@@ -43,6 +43,40 @@ test("the index logo is labelled About on desktop only", async ({ page, isMobile
   await expect(page).toHaveURL(/\/about$/);
 });
 
+// The Contact link in the bottom-right corner of the project and list pages
+// opens About as a sheet over the page, which stays where it was underneath.
+// Phones have none.
+for (const from of ["project", "list"] as const) {
+  test(`Contact on the ${from} page opens About, whose Index goes home`, async ({ page, isMobile }) => {
+    const path = from === "project" ? projectPath(sample.slug) : "/list";
+    await page.goto(path);
+    const contact = page.getByRole("link", { name: "Contact" });
+    // Phones have no Contact link.
+    if (isMobile) {
+      await expect(page.locator("[data-row], h1, h2").first()).toBeAttached();
+      await expect(contact).toHaveCount(0);
+      return;
+    }
+    const box = (await contact.boundingBox())!;
+    const viewport = page.viewportSize()!;
+    // Bottom-right corner.
+    expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+    expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+    await contact.click();
+    await expect(page).toHaveURL(/\/about$/);
+    // The page stays mounted under the sheet.
+    await expect(page.locator("[data-about-sheet]")).toBeVisible();
+    if (from === "project") {
+      await expect(page.getByRole("heading", { name: sample.title }).first()).toBeAttached();
+    }
+    // About's Index always goes home. The last one: on a project the page's
+    // own Index is still underneath.
+    await page.getByRole("button", { name: "Index", exact: true }).last().click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("[data-about-sheet]")).toHaveCount(0);
+  });
+}
+
 test.describe("phone", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "phone layout only"));
 

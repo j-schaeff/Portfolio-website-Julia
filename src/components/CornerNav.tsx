@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useIsLandscapePhone, useIsMobile } from "../hooks/useIsMobile";
 import { ThemeToggle } from "./ThemeToggle";
+import { aboutOrigin } from "../utils/motion";
 import styles from "./CornerNav.module.css";
 
 // Corner controls: the List link top-left (index page only; the list has an
@@ -11,7 +12,10 @@ import styles from "./CornerNav.module.css";
 // sheet slides over it and uncovers it again like the rest of the index,
 // instead of it popping in on top while About's Index button slides away.
 export function CornerNav() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // Under About: only when it was opened over the index (not over a project
+  // or the list, from their Contact link).
+  const showList = pathname === "/" || (pathname === "/about" && aboutOrigin(state) === "/");
   const isMobile = useIsMobile();
   const isLandscapePhone = useIsLandscapePhone();
   // On an upright phone's project page the switch sits over the images, in
@@ -21,7 +25,7 @@ export function CornerNav() {
 
   return (
     <>
-      {(pathname === "/" || pathname === "/about") && (
+      {showList && (
         <Link
           to="/list"
           className={`${styles.item} ${styles.left} ${styles.list}`}
