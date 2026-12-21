@@ -12,7 +12,7 @@ education: |-
 workHeading: Then & now
 work: Hej Studio, Friendship.is, Trinsik, Büro X, and more
 column2: >-
-  # Imprint & Privacy Policy
+  # Imprint & Privacy Policy 
 
 
   Informationen gemäß § 5 ECG, § 14 UGB und Offenlegung gemäß § 25 MedienG
