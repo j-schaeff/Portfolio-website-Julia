@@ -10,7 +10,7 @@ education: |-
   2023
   BFA in Communication Design, Northeastern University
 workHeading: Then & now
-work: Hej Studio, Friendship.is, Trinsik, Büro X, more
+work: Hej Studio, Friendship.is, Trinsik, Büro X, and more
 column2: >-
   # Imprint & Privacy Policy
 
@@ -45,6 +45,9 @@ column2: >-
   3. If you notice any problems with the site, spelling errors, or issues with
   credits, please reach out to let me know. I've put a lot of care into creating
   this site but am only human and make mistakes. 
+
+
+  4. Design and development by me, julia schäffler
 links:
   - label: E–Mail
     url: hi@juliaschaeffler.com
