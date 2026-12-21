@@ -1,9 +1,9 @@
 ---
 title: An evening of Poetry
 type: Identity
-description: Concept, invitation and booklet for an intimate poetry reading,
-  made by friends for friends and centered on sharing poems and personal
-  experiences.
+description: >-
+  Concept, invitation and booklet for an intimate poetry reading, organised by
+  friends for friends and all about sharing poems and personal experiences.
 year: 2023
 images:
   - image: /images/uploads/3_poetry/Booklet4.png
