@@ -5,6 +5,14 @@ import { ProjectsProvider } from "./context/ProjectsContext";
 import { AnimatedRoutes } from "./AnimatedRoutes";
 import { CornerNav } from "./components/CornerNav";
 import { startContrast } from "./utils/contrast";
+import { usePageView } from "./hooks/usePageView";
+
+// Counts visits (GoatCounter, live site only). A component of its own, as the
+// hook needs the router.
+function PageViews() {
+  usePageView();
+  return null;
+}
 
 export default function App() {
   // Black or white text over images, picked from what's behind it.
@@ -22,6 +30,7 @@ export default function App() {
       <MotionConfig reducedMotion="user">
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <ProjectsProvider>
+          <PageViews />
           <CornerNav />
           <AnimatedRoutes />
         </ProjectsProvider>

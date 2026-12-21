@@ -33,6 +33,18 @@ column2: >-
   (UrhG). Any use of my works need to be cleared by me and requires my prior
   permission of doing so. Don't be shy! I'll be excited if you are interested in
   my work :)
+
+
+  # Datenschutz
+
+
+  This website counts visits with GoatCounter (goatcounter.com). It sets no
+  cookies and does not store your IP address: it records only the page visited,
+  the site you came from, your browser, screen size and country.
+
+
+  Your choice of light or dark mode is saved only in your own browser and is
+  never sent anywhere.
 links:
   - label: E–Mail
     url: hi@juliaschaeffler.com

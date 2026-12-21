@@ -25,19 +25,18 @@
       document.documentElement.dataset.theme = t;
     </script>
     <script>
-      // Google Analytics (GA4). Only on the live site, so the dev server and
-      // the browser tests don't count as visits. Page changes inside the app
-      // (pushState) are recorded by GA4's enhanced measurement, which is on
-      // by default for the data stream.
+      // Visit counts: GoatCounter, which sets no cookies and stores no IP
+      // addresses, so the site needs no consent banner (the About page's
+      // Datenschutz names it). Only on the live site, so the dev server and
+      // the browser tests don't count as visits. no_onload: the app counts
+      // every page itself, the first one included (usePageView.ts).
       if (location.hostname === "juliaschaeffler.com" || location.hostname === "www.juliaschaeffler.com") {
-        var ga = document.createElement("script");
-        ga.async = true;
-        ga.src = "https://www.googletagmanager.com/gtag/js?id=G-PW1DQRQP9W";
-        document.head.appendChild(ga);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { dataLayer.push(arguments); };
-        gtag("js", new Date());
-        gtag("config", "G-PW1DQRQP9W");
+        window.goatcounter = { no_onload: true };
+        var gc = document.createElement("script");
+        gc.async = true;
+        gc.dataset.goatcounter = "https://juliaschaeffler.goatcounter.com/count";
+        gc.src = "https://gc.zgo.at/count.js";
+        document.head.appendChild(gc);
       }
     </script>
   </head>
