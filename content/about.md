@@ -38,7 +38,8 @@ column2: >-
   2. I don't collect any cookies with this site and don't store your IP address.
   But I do track visits and record the pages you visited, which site you came
   from, your browser, screen size and which country you're in. Your preference
-  of light or dark mode isn't forwarded to me and is saved in your browser. 
+  of light or dark mode isn't forwarded to me and is only saved in your
+  browser. 
 
 
   3. If you notice any problems with the site, spelling errors, or issues with
