@@ -42,6 +42,10 @@ column2: >-
   But I do track visits and record the pages you visited, which site you came
   from, your browser, screen size and which country you're in. Your preference
   of light or dark mode isn't forwarded to me and is saved in your browser. 
+column3: >-
+  3. If you notice any problems with the site, spelling errors, or issues with
+  credits, please reach out to let me know. I've put a lot of care into creating
+  this site but am only human and make mistakes. 
 links:
   - label: E–Mail
     url: hi@juliaschaeffler.com
