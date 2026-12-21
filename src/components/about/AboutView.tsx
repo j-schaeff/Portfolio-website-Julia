@@ -182,7 +182,7 @@ export function AboutView({ sheet = false }: { sheet?: boolean }) {
             <div className={styles.text} lang={column === 1 ? "de" : undefined}>
               {paragraphs.map((paragraph, i) =>
                 // In the CMS text field, "# Title" marks a heading and "> "
-                // a paragraph indented on every line.
+                // a centred paragraph.
                 paragraph.startsWith("# ") ? (
                   <h2 key={i} className={styles.heading}>
                     {/* A heading joining two titles with "&" ("Imprint &

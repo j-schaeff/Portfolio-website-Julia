@@ -169,8 +169,10 @@
   text-transform: uppercase;
 }
 
+/* "> " paragraphs (the name/address and contact lines): centred, like the
+   heading above them. */
 .block {
-  padding-left: 24px;
+  text-align: center;
 }
 
 .number {
