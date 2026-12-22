@@ -2,7 +2,7 @@
 title: Taste the Gap
 type: Culinary Concept
 description: >-
-  When the expectation and reality don't line up.  
+  When expectation and reality don't line up.  
 
   Coconut and cardamom jellies with passion fruit curd cream—Vanilla blini with
   miso cream, passion fruit and blackcurrant caviar—Parmigiano crackers filled
