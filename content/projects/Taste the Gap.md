@@ -2,10 +2,11 @@
 title: Taste the Gap
 type: Culinary Concept
 description: |-
-  Coconut & cardamom jellies with passion fruit curd cream |
-  Vanilla blini with miso cream, passion fruit & blackcurrant caviar |
-  Parmigiano crackers filled with spicy tomato & beet jam |
-  Ginger & basil fermented soda 
+  When the expectation and reality don't line up.  
+  Coconut &amp; cardamom jellies with passion fruit curd cream |  
+  Vanilla blini with miso cream, passion fruit &amp; blackcurrant caviar |  
+  Parmigiano crackers filled with spicy tomato &amp; beet jam |  
+  Ginger &amp; basil fermented soda
 year: 2026
 images:
   - image: /images/uploads/6_taste_the_gap/taste-the-gap-29.jpg
