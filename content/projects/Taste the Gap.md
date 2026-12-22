@@ -4,9 +4,9 @@ type: Culinary Concept
 description: >-
   When the expectation and reality don't line up.  
 
-  Coconut &amp; cardamom jellies with passion fruit curd cream—Vanilla blini
-  with miso cream, passion fruit &amp; blackcurrant caviar—Parmigiano crackers
-  filled with spicy tomato &amp; beet jam—Ginger &amp; basil fermented soda
+  Coconut and cardamom jellies with passion fruit curd cream—Vanilla blini with
+  miso cream, passion fruit and blackcurrant caviar—Parmigiano crackers filled
+  with spicy tomato &amp; beet jam—Ginger &amp; basil fermented soda
 year: 2026
 images:
   - image: /images/uploads/6_taste_the_gap/taste-the-gap-29.jpg
